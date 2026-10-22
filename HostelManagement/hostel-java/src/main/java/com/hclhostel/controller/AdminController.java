@@ -7,6 +7,7 @@ import com.hclhostel.service.StudentService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin")
@@ -55,9 +56,10 @@ public class AdminController {
     }
 
     @PostMapping("/students")
-    public String addStudent(@ModelAttribute Student student, Model model) {
+    public String addStudent(@ModelAttribute Student student, Model model, RedirectAttributes redirect) {
         try {
             students.save(student);
+            redirect.addFlashAttribute("success", "Student saved. A login was created using the email address.");
             return "redirect:/admin/students";
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
@@ -79,9 +81,10 @@ public class AdminController {
     }
 
     @PostMapping("/rooms")
-    public String addRoom(@ModelAttribute com.hclhostel.entity.Room room, Model model) {
+    public String addRoom(@ModelAttribute com.hclhostel.entity.Room room, Model model, RedirectAttributes redirect) {
         try {
             rooms.save(room);
+            redirect.addFlashAttribute("success", "Room saved and included in occupancy totals.");
             return "redirect:/admin/rooms";
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
@@ -115,9 +118,11 @@ public class AdminController {
     public String addAllocation(@RequestParam String studentId,
                                 @RequestParam String roomNo,
                                 @RequestParam int bedNo,
-                                Model model) {
+                                Model model,
+                                RedirectAttributes redirect) {
         try {
             allocations.allocate(studentId, roomNo, bedNo);
+            redirect.addFlashAttribute("success", "Bed allocated.");
             return "redirect:/admin/allocations";
         } catch (IllegalArgumentException | IllegalStateException e) {
             model.addAttribute("error", e.getMessage());

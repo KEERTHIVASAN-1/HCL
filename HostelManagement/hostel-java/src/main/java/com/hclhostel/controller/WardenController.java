@@ -6,6 +6,7 @@ import com.hclhostel.service.StudentService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/warden")
@@ -59,9 +60,11 @@ public class WardenController {
     public String addAllocation(@RequestParam String studentId,
                                 @RequestParam String roomNo,
                                 @RequestParam int bedNo,
-                                Model model) {
+                                Model model,
+                                RedirectAttributes redirect) {
         try {
             allocations.allocate(studentId, roomNo, bedNo);
+            redirect.addFlashAttribute("success", "Bed allocated.");
             return "redirect:/warden/dashboard";
         } catch (IllegalArgumentException | IllegalStateException e) {
             model.addAttribute("error", e.getMessage());

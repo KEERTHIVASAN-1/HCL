@@ -1,20 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("[data-role-info]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const title = document.querySelector("#role-description-title");
-      const description = document.querySelector("#role-description");
-      if (!title || !description) {
-        return;
-      }
-
-      title.textContent = button.dataset.title;
-      description.textContent = button.dataset.description;
-      document.querySelectorAll("[data-role-info]").forEach((roleButton) => {
-        roleButton.setAttribute("aria-pressed", String(roleButton === button));
-      });
-    });
-  });
-
   document.querySelectorAll("[data-password-toggle]").forEach((button) => {
     button.addEventListener("click", () => {
       const targetSelector = button.getAttribute("data-password-toggle");
@@ -38,9 +22,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       submitButton.dataset.loadingApplied = "true";
-      submitButton.dataset.originalText = submitButton.innerHTML;
       submitButton.disabled = true;
-      submitButton.innerHTML = "<span class=\"spinner-border spinner-border-sm me-2\" aria-hidden=\"true\"></span>Signing in...";
+      const loadingText = submitButton.getAttribute("data-loading-text") || "Saving...";
+      submitButton.innerHTML = `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>${loadingText}`;
     });
   });
 
@@ -73,5 +57,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
     input.addEventListener("input", applyFilter);
     applyFilter();
+  });
+
+  document.querySelectorAll("[data-auto-submit-on-change]").forEach((field) => {
+    field.addEventListener("change", () => {
+      const form = field.closest("form");
+      if (form) {
+        form.requestSubmit();
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-room-reload]").forEach((select) => {
+    select.addEventListener("change", () => {
+      const baseUrl = select.getAttribute("data-room-reload");
+      if (!baseUrl) {
+        return;
+      }
+      const url = new URL(baseUrl, window.location.origin);
+      if (select.value) {
+        url.searchParams.set("roomNo", select.value);
+      }
+      window.location.assign(url.toString());
+    });
   });
 });
