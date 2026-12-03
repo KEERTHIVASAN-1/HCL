@@ -12,12 +12,12 @@ including the deliberate conflict and its resolution.
 
 ## Run the application
 
-From this directory:
+From this directory, using JDK 21 or newer:
 
 ```powershell
-mvn clean package
-java -jar target\student-record-app-1.0.0.jar
-java -jar target\student-record-app-1.0.0.jar S02
+java StudentRecordApp.java
+java StudentRecordApp.java S02
 ```
 
-`target/` and compiled Java classes are excluded by `.gitignore`.
+The `.gitignore` includes Java class files, Maven's `target/` build folder,
+and common IDE/OS files. This small example does not need Maven to run.
