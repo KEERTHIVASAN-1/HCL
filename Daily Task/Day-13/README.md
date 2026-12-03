@@ -2,4 +2,10 @@
 
 **Date:** 22.10.2026
 
-Practice returning `Optional` instead of `null` and using the `java.time` API.
+Run `Day13Main.java` to practice `Optional` for a student lookup and `LocalDate`
+for a seven-day hostel stay.
+
+```powershell
+javac -Xlint:all -d out Day13Main.java
+java -cp out Day13Main
+```
