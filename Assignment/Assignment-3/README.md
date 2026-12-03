@@ -4,7 +4,7 @@ A small Java 21 and Maven console application that displays student records.
 
 ## Build and run
 
-Run command: `mvn clean package`
+Build/package command: `mvn clean package`
 
 ```text
 java -jar target/student-record-app-1.0.0.jar
