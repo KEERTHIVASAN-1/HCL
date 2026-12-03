@@ -49,3 +49,22 @@ c80286c Merge resolved documentation conflict
 
 The remote demonstration uses the dedicated `assignment-3/student-record-app`
 branch; it does not push to or modify the remote `main` branch.
+
+The branch was pushed with `git push -u origin assignment-3/student-record-app`:
+
+```text
+branch 'assignment-3/student-record-app' set up to track 'origin/assignment-3/student-record-app'.
+To https://github.com/KEERTHIVASAN-1/HCL.git
+ * [new branch]      assignment-3/student-record-app -> assignment-3/student-record-app
+```
+
+From a new local branch based on `origin/main`, `git pull origin
+assignment-3/student-record-app` fetched and fast-forwarded the assignment:
+
+```text
+From https://github.com/KEERTHIVASAN-1/HCL
+ * branch            assignment-3/student-record-app -> FETCH_HEAD
+Updating 8c3e7c9..75452da
+Fast-forward
+ 6 files changed, 187 insertions(+)
+```
