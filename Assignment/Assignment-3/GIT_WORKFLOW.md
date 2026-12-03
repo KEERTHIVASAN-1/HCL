@@ -33,10 +33,11 @@ CONFLICT (content): Merge conflict in Assignment/Assignment-3/README.md
 Automatic merge failed; fix conflicts and then commit the result.
 ```
 
-I resolved the conflict by combining the intent into
-`Build/package command: mvn clean package`, staged the README, and committed
-the resolution. The resolved conflict branch was then merged into
-`assignment-3/student-record-app`.
+The conflict was resolved by combining the wording into
+`Build/package command: mvn clean package`, then staging and committing the
+README. The resolved branch was merged into `assignment-3/student-record-app`.
+The project was later simplified to a single Java source file, so the current
+README uses `java StudentRecordApp.java` instead of Maven commands.
 
 ```text
 2eccbfa Clarify application build command
