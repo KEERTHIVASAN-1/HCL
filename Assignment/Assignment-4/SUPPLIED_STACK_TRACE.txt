@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.IllegalArgumentException: Occupied beds must not exceed capacity
+	at com.hclhostel.assignment4.BedAvailabilityCalculator.validate(BedAvailabilityCalculator.java:25)
+	at com.hclhostel.assignment4.BedAvailabilityCalculator.calculateAvailableBeds(BedAvailabilityCalculator.java:13)
+	at com.hclhostel.assignment4.Assignment4Main.main(Assignment4Main.java:15)
