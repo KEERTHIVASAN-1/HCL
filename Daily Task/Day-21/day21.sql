@@ -84,7 +84,6 @@ COMMIT;
 SELECT account_id, account_name, balance
 FROM accounts
 ORDER BY account_id;
-
--- Isolation is engine-specific. This connection explicitly disables
+                -- Isolation is engine-specific. This connection explicitly disables
 -- SQLite read-uncommitted behavior, reducing the risk of dirty reads.
 PRAGMA read_uncommitted;
