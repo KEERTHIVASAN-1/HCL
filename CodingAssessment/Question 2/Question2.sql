@@ -1,6 +1,7 @@
 -- Question 2: Online Course Enrollment and Analytics Management System
 -- MySQL 8.0.16+ (CHECK constraints are enforced from this version).
 
+-- Table design: primary/foreign keys, unique email, and data validation checks.
 CREATE TABLE Student (
     student_id INT PRIMARY KEY,
     student_name VARCHAR(100) NOT NULL,
@@ -35,6 +36,7 @@ CREATE TABLE Payment (
     FOREIGN KEY (enrollment_id) REFERENCES Enrollment(enrollment_id)
 );
 
+-- Data insertion: 10 students, 5 courses, 15 enrollments, and 15 payments.
 INSERT INTO Student VALUES
 (1, 'Asha Patel', 'Computer Science', 'asha@example.com', '2024-06-01'),
 (2, 'Ben Smith', 'Mathematics', 'ben@example.com', '2024-06-02'),
@@ -89,6 +91,7 @@ INSERT INTO Payment VALUES
 (5015, 2015, 18000.00, '2024-07-15', 'Paid');
 
 -- 1. Students in a particular department.
+-- Query output: these SELECTs display student lists, reports, and payment results.
 SELECT *
 FROM Student
 WHERE department = 'Computer Science';
@@ -105,6 +108,13 @@ INNER JOIN Enrollment e ON e.student_id = s.student_id
 GROUP BY s.student_id, s.student_name
 HAVING COUNT(DISTINCT e.course_id) > 1;
 
+-- Correlated subquery: another way to find students taking multiple courses.
+SELECT s.student_id, s.student_name
+FROM Student s
+WHERE (SELECT COUNT(*)
+       FROM Enrollment e
+       WHERE e.student_id = s.student_id) > 1;
+
 -- 4. All students, including students with no enrollments.
 SELECT s.student_id, s.student_name, e.enrollment_id, c.course_name
 FROM Student s
@@ -112,6 +122,7 @@ LEFT JOIN Enrollment e ON e.student_id = s.student_id
 LEFT JOIN Course c ON c.course_id = e.course_id;
 
 -- 5. Course-wise enrollment report.
+-- Aggregation: GROUP BY and COUNT report each course's enrollments.
 SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS enrollment_count
 FROM Course c
 LEFT JOIN Enrollment e ON e.course_id = c.course_id
@@ -130,6 +141,7 @@ FROM Payment
 WHERE payment_status = 'Paid';
 
 -- 8. Student, course, enrollment date, and payment status.
+-- View combines enrollment, student, course, and payment details.
 CREATE VIEW StudentCoursePaymentView AS
 SELECT s.student_name, c.course_name, e.enrollment_date, p.payment_status
 FROM Enrollment e
@@ -150,14 +162,20 @@ LEFT JOIN Payment p ON p.enrollment_id = e.enrollment_id
 WHERE p.payment_id IS NULL OR p.payment_status <> 'Paid';
 
 -- 11. Transaction examples.
+-- CRUD: INSERT adds records; SELECT reads them; UPDATE and DELETE are shown below.
+-- ACID awareness: COMMIT makes the fee update permanent; ROLLBACK cancels the DELETE.
 START TRANSACTION;
 UPDATE Course SET course_fee = course_fee + 500 WHERE course_id = 101;
 COMMIT;
 
 START TRANSACTION;
-UPDATE Course SET course_fee = course_fee + 500 WHERE course_id = 102;
+DELETE FROM Payment WHERE payment_id = 5013;
 ROLLBACK;
 
 SELECT course_id, course_name, course_fee
 FROM Course
 WHERE course_id IN (101, 102);
+
+SELECT payment_id, payment_status
+FROM Payment
+WHERE payment_id = 5013;

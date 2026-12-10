@@ -9,6 +9,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class Question1 {
+    // Class design/code quality: this small immutable model keeps records consistent.
     private static class Student {
         private final int id;
         private final String name;
@@ -50,6 +51,7 @@ public class Question1 {
     }
 
     public static void main(String[] args) {
+        // Immutable collection keeps the sample records fixed during analysis.
         List<Student> students = Collections.unmodifiableList(Arrays.asList(
                 new Student(1, "Asha", "Computer Science", 3, 88, 91, 85),
                 new Student(2, "Ben", "Mathematics", 3, 72, 78, 80),
@@ -63,34 +65,41 @@ public class Question1 {
                 new Student(10, "Jia", "Computer Science", 3, 79, 84, 81)
         ));
 
+        // Output includes all records and each requested analytics result.
         System.out.println("All students:");
         students.forEach(System.out::println);
 
+        // Functional interface and lambda: select students scoring above 75%.
         Predicate<Student> above75Percent = student -> student.getPercentage() > 75;
         System.out.println("\nStudents above 75%:");
         students.stream().filter(above75Percent).forEach(System.out::println);
 
+        // Streams API: calculate the average percentage with mapToDouble().
         double average = students.stream()
                 .mapToDouble(Student::getPercentage)
                 .average()
                 .orElse(0.0);
         System.out.printf("\nAverage percentage: %.2f%%%n", average);
 
+        // Optional handles an empty list; Comparator finds the highest total.
         Optional<Student> topper = students.stream()
                 .max(Comparator.comparingInt(Student::getTotalMarks));
         System.out.println("Top student: " + topper.map(Student::toString).orElse("No students found"));
 
+        // Collectors.groupingBy groups student records by department.
         Map<String, List<Student>> byDepartment = students.stream()
                 .collect(Collectors.groupingBy(Student::getDepartment));
         System.out.println("\nStudents grouped by department:");
         byDepartment.forEach((department, group) ->
                 System.out.println(department + ": " + group.size() + " students"));
 
+        // Comparator sorts students from highest to lowest total marks.
         System.out.println("\nSorted by total marks:");
         students.stream()
                 .sorted(Comparator.comparingInt(Student::getTotalMarks).reversed())
                 .forEach(System.out::println);
 
+        // CompletableFuture generates the department report asynchronously.
         CompletableFuture<String> report = CompletableFuture.supplyAsync(() ->
                 byDepartment.entrySet().stream()
                         .map(entry -> {
