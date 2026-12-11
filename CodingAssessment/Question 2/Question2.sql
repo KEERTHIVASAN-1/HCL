@@ -1,5 +1,6 @@
 -- Question 2: Online Course Enrollment and Analytics Management System
--- MySQL 8.0.16+ (CHECK constraints are enforced from this version).
+-- SQLite, like the single-file SQL exercises in Daily Task/Day-22.
+PRAGMA foreign_keys = ON;
 
 -- Table design: primary/foreign keys, unique email, and data validation checks.
 CREATE TABLE Student (
@@ -164,11 +165,11 @@ WHERE p.payment_id IS NULL OR p.payment_status <> 'Paid';
 -- 11. Transaction examples.
 -- CRUD: INSERT adds records; SELECT reads them; UPDATE and DELETE are shown below.
 -- ACID awareness: COMMIT makes the fee update permanent; ROLLBACK cancels the DELETE.
-START TRANSACTION;
+BEGIN TRANSACTION;
 UPDATE Course SET course_fee = course_fee + 500 WHERE course_id = 101;
 COMMIT;
 
-START TRANSACTION;
+BEGIN TRANSACTION;
 DELETE FROM Payment WHERE payment_id = 5013;
 ROLLBACK;
 
