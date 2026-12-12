@@ -2,9 +2,12 @@ package com.hostelhub.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
@@ -46,6 +49,10 @@ public class Student {
     @Min(1)
     @Column(name = "year_of_study")
     private Integer yearOfStudy;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "room_id", nullable = true)
+    private Room room;
 
     public Long getId() {
         return id;
@@ -97,5 +104,13 @@ public class Student {
 
     public void setYearOfStudy(Integer yearOfStudy) {
         this.yearOfStudy = yearOfStudy;
+    }
+
+    public Room getRoom() {
+        return room;
+    }
+
+    public void setRoom(Room room) {
+        this.room = room;
     }
 }
