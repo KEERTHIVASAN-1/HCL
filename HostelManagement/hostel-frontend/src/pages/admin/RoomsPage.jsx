@@ -5,68 +5,88 @@ import PageHeader from '../../components/common/PageHeader'
 import SearchBar from '../../components/common/SearchBar'
 import FilterPanel from '../../components/common/FilterPanel'
 import DataTable from '../../components/tables/DataTable'
-import StatusBadge from '../../components/common/StatusBadge'
 import FormDialog from '../../components/common/FormDialog'
+import ErrorState from '../../components/common/ErrorState'
 import FormField, { inputClass } from '../../components/forms/FormField'
 import { useAppData } from '../../context/AppDataContext'
 import { useAuth } from '../../context/AuthContext'
 import { usePagination } from '../../hooks/usePagination'
 import { roomService } from '../../services/roomService'
-import { BLOCKS, FEE_BY_ROOM_TYPE, GENDERS, ROOM_STATUSES, ROOM_TYPES } from '../../utils/constants'
+import { ROOM_TYPES } from '../../utils/constants'
 import OccupancyBar from '../../components/common/OccupancyBar'
-import { formatCurrency } from '../../utils/formatters'
 import { hasErrors, validateRoom } from '../../utils/validators'
 
 const emptyForm = {
   roomNumber: '',
-  block: 'A',
+  hostelBlockId: '',
   floor: 1,
   roomType: 'Double',
   capacity: 2,
-  occupied: 0,
-  monthlyFee: FEE_BY_ROOM_TYPE.Double,
-  status: 'Available',
-  gender: 'Female',
 }
 
+const capacityByRoomType = { Single: 1, Double: 2, Triple: 3, 'Four-sharing': 4 }
+
 export default function RoomsPage() {
-  const { rooms } = useAppData()
+  const { rooms, hostelBlocks, resources, refresh } = useAppData()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const canMutate = user.role === 'ADMIN'
+  const canMutate = user?.role === 'ADMIN'
   const [query, setQuery] = useState('')
-  const [block, setBlock] = useState('all')
+  const [blockId, setBlockId] = useState('all')
   const [type, setType] = useState('all')
   const [availability, setAvailability] = useState('all')
   const [dialog, setDialog] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const [serverError, setServerError] = useState('')
 
   const filtered = useMemo(() => {
     return rooms.filter((room) => {
       const haystack = `${room.roomNumber} ${room.block} ${room.roomType}`.toLowerCase()
-      const available = room.capacity - room.occupied
-      const matchesAvail =
+      const availableSeats = Number(room.availableSeats ?? room.capacity - room.occupied)
+      const matchesAvailability =
         availability === 'all' ||
-        (availability === 'available' && available > 0 && room.status !== 'Maintenance') ||
-        (availability === 'full' && available <= 0) ||
-        (availability === 'maintenance' && room.status === 'Maintenance')
-      return haystack.includes(query.toLowerCase()) && (block === 'all' || room.block === block) && (type === 'all' || room.roomType === type) && matchesAvail
+        (availability === 'available' && availableSeats > 0) ||
+        (availability === 'full' && availableSeats <= 0)
+      return (
+        haystack.includes(query.toLowerCase()) &&
+        (blockId === 'all' || String(room.hostelBlockId) === blockId) &&
+        (type === 'all' || room.roomType === type) &&
+        matchesAvailability
+      )
     })
-  }, [rooms, query, block, type, availability])
+  }, [rooms, query, blockId, type, availability])
 
   const pager = usePagination(filtered)
+
+  const openCreate = () => {
+    setForm({ ...emptyForm, hostelBlockId: hostelBlocks[0] ? String(hostelBlocks[0].id) : '' })
+    setErrors({})
+    setServerError('')
+    setDialog('create')
+  }
 
   const save = async () => {
     const nextErrors = validateRoom(form)
     setErrors(nextErrors)
     if (hasErrors(nextErrors)) return
     setSaving(true)
+    setServerError('')
     try {
-      if (dialog === 'create') await roomService.create(form)
-      else await roomService.update(form.id, form)
+      const payload = {
+        roomNumber: form.roomNumber.trim(),
+        floor: Number(form.floor),
+        roomType: form.roomType,
+        capacity: Number(form.capacity),
+        hostelBlockId: Number(form.hostelBlockId),
+      }
+      if (dialog === 'create') await roomService.create(payload)
+      else await roomService.update(form.id, payload)
       setDialog(null)
+      await refresh.rooms()
+    } catch (error) {
+      setServerError(error.message)
     } finally {
       setSaving(false)
     }
@@ -76,62 +96,126 @@ export default function RoomsPage() {
     <div>
       <PageHeader
         title="Rooms"
-        description="Capacity, occupancy and monthly fee by block. Occupancy bars are visual only; capacity rules will be enforced in Spring Boot."
+        description="Room capacity and occupancy retrieved from the Spring Boot API."
         actions={
           canMutate ? (
-            <button type="button" onClick={() => { setForm(emptyForm); setDialog('create') }} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white">
+            <button
+              type="button"
+              onClick={openCreate}
+              disabled={resources.hostelBlocks.loading || hostelBlocks.length === 0 || Boolean(resources.hostelBlocks.error)}
+              className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            >
               Add room
             </button>
           ) : null
         }
       />
+      {resources.hostelBlocks.error ? (
+        <div className="mb-4">
+          <ErrorState message={resources.hostelBlocks.error} onRetry={refresh.hostelBlocks} />
+        </div>
+      ) : null}
+      {!resources.hostelBlocks.loading && !resources.hostelBlocks.error && hostelBlocks.length === 0 ? (
+        <div className="mb-4 rounded-xl border border-slate-200 bg-white shadow-card">
+          <p className="p-4 text-sm text-slate-600">No hostel blocks created yet.</p>
+        </div>
+      ) : null}
+      {resources.rooms.error ? (
+        <div className="mb-4">
+          <ErrorState message={resources.rooms.error} onRetry={refresh.rooms} />
+        </div>
+      ) : null}
+      {serverError ? (
+        <div className="mb-4">
+          <ErrorState message={serverError} />
+        </div>
+      ) : null}
       <div className="mb-4 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-card lg:flex-row lg:items-end">
         <SearchBar value={query} onChange={setQuery} placeholder="Search room number or block" />
         <FilterPanel
           filters={[
-            { label: 'Block', value: block, onChange: setBlock, options: [{ value: 'all', label: 'All blocks' }, ...BLOCKS.map((item) => ({ value: item, label: `Block ${item}` }))] },
-            { label: 'Room type', value: type, onChange: setType, options: [{ value: 'all', label: 'All types' }, ...ROOM_TYPES.map((item) => ({ value: item, label: item }))] },
-            { label: 'Availability', value: availability, onChange: setAvailability, options: [{ value: 'all', label: 'All rooms' }, { value: 'available', label: 'Has beds' }, { value: 'full', label: 'Full' }, { value: 'maintenance', label: 'Maintenance' }] },
+            {
+              label: 'Block',
+              value: blockId,
+              onChange: setBlockId,
+              options: [
+                { value: 'all', label: 'All blocks' },
+                ...hostelBlocks.map((item) => ({
+                  value: String(item.id),
+                  label: item.name || `Block ${item.code}`,
+                })),
+              ],
+            },
+            {
+              label: 'Room type',
+              value: type,
+              onChange: setType,
+              options: [{ value: 'all', label: 'All types' }, ...ROOM_TYPES.map((item) => ({ value: item, label: item }))],
+            },
+            {
+              label: 'Availability',
+              value: availability,
+              onChange: setAvailability,
+              options: [
+                { value: 'all', label: 'All rooms' },
+                { value: 'available', label: 'Has beds' },
+                { value: 'full', label: 'Full' },
+              ],
+            },
           ]}
         />
       </div>
-      <DataTable
-        emptyIcon={Building2}
-        columns={[
-          { key: 'roomNumber', header: 'Room' },
-          { key: 'block', header: 'Block' },
-          { key: 'floor', header: 'Floor' },
-          { key: 'roomType', header: 'Type' },
-          { key: 'capacity', header: 'Capacity' },
-          { key: 'occupied', header: 'Occupied' },
-          { key: 'available', header: 'Available', render: (row) => row.capacity - row.occupied },
-          { key: 'monthlyFee', header: 'Monthly fee', render: (row) => formatCurrency(row.monthlyFee) },
-          {
-            key: 'occupancy',
-            header: 'Occupancy',
-            render: (row) => <OccupancyBar occupied={row.occupied} capacity={row.capacity} />,
-          },
-          { key: 'status', header: 'Status', render: (row) => <StatusBadge value={row.status} /> },
-          {
-            key: 'actions',
-            header: 'Actions',
-            render: (row) => (
-              <div className="flex gap-2" onClick={(event) => event.stopPropagation()}>
-                <button type="button" className="text-sm font-medium text-brand-700" onClick={() => navigate(`/rooms/${row.id}`)}>View</button>
-                {canMutate ? (
-                  <button type="button" className="text-sm font-medium text-slate-600" onClick={() => { setForm(row); setDialog('edit') }}>Edit</button>
-                ) : null}
-              </div>
-            ),
-          },
-        ]}
-        rows={pager.pageItems}
-        page={pager.page}
-        totalPages={pager.totalPages}
-        total={pager.total}
-        onPageChange={pager.setPage}
-        onRowClick={(row) => navigate(`/rooms/${row.id}`)}
-      />
+      {!resources.rooms.error ? (
+        <DataTable
+          emptyIcon={Building2}
+          emptyTitle={rooms.length ? 'No matching rooms.' : 'No rooms available.'}
+          emptyDescription={rooms.length ? 'Try adjusting search or filters.' : 'Room records will appear here after they are created.'}
+          loading={resources.rooms.loading}
+          columns={[
+            { key: 'roomNumber', header: 'Room' },
+            { key: 'block', header: 'Block' },
+            { key: 'floor', header: 'Floor' },
+            { key: 'roomType', header: 'Type' },
+            { key: 'capacity', header: 'Capacity' },
+            { key: 'occupied', header: 'Occupied' },
+            { key: 'availableSeats', header: 'Available' },
+            {
+              key: 'occupancy',
+              header: 'Occupancy',
+              render: (row) => <OccupancyBar occupied={row.occupied} capacity={row.capacity} />,
+            },
+            {
+              key: 'actions',
+              header: 'Actions',
+              render: (row) => (
+                <div className="flex gap-2" onClick={(event) => event.stopPropagation()}>
+                  <button type="button" className="text-sm font-medium text-brand-700" onClick={() => navigate(`/rooms/${row.id}`)}>View</button>
+                  {canMutate ? (
+                    <button
+                      type="button"
+                      className="text-sm font-medium text-slate-600"
+                      onClick={() => {
+                        setForm({ ...row, hostelBlockId: String(row.hostelBlockId) })
+                        setErrors({})
+                        setServerError('')
+                        setDialog('edit')
+                      }}
+                    >
+                      Edit
+                    </button>
+                  ) : null}
+                </div>
+              ),
+            },
+          ]}
+          rows={pager.pageItems}
+          page={pager.page}
+          totalPages={pager.totalPages}
+          total={pager.total}
+          onPageChange={pager.setPage}
+          onRowClick={(row) => navigate(`/rooms/${row.id}`)}
+        />
+      ) : null}
 
       <FormDialog
         open={Boolean(dialog)}
@@ -140,17 +224,20 @@ export default function RoomsPage() {
         footer={
           <div className="flex justify-end gap-3">
             <button type="button" className="rounded-lg border px-4 py-2 text-sm" onClick={() => setDialog(null)}>Cancel</button>
-            <button type="button" onClick={save} disabled={saving} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">{saving ? 'Saving…' : 'Save room'}</button>
+            <button type="button" onClick={save} disabled={saving || hostelBlocks.length === 0} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              {saving ? 'Saving…' : 'Save room'}
+            </button>
           </div>
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Room number" error={errors.roomNumber}>
-            <input className={inputClass} value={form.roomNumber} onChange={(event) => setForm({ ...form, roomNumber: event.target.value, id: event.target.value })} />
+            <input className={inputClass} value={form.roomNumber} onChange={(event) => setForm({ ...form, roomNumber: event.target.value })} />
           </FormField>
-          <FormField label="Block" error={errors.block}>
-            <select className={inputClass} value={form.block} onChange={(event) => setForm({ ...form, block: event.target.value })}>
-              {BLOCKS.map((item) => <option key={item}>{item}</option>)}
+          <FormField label="Block" error={errors.hostelBlockId}>
+            <select className={inputClass} value={form.hostelBlockId} onChange={(event) => setForm({ ...form, hostelBlockId: event.target.value })}>
+              <option value="">Select a hostel block</option>
+              {hostelBlocks.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}
             </select>
           </FormField>
           <FormField label="Floor" error={errors.floor}>
@@ -162,8 +249,7 @@ export default function RoomsPage() {
               value={form.roomType}
               onChange={(event) => {
                 const roomType = event.target.value
-                const capacity = { Single: 1, Double: 2, Triple: 3, 'Four-sharing': 4 }[roomType]
-                setForm({ ...form, roomType, capacity, monthlyFee: FEE_BY_ROOM_TYPE[roomType] })
+                setForm({ ...form, roomType, capacity: capacityByRoomType[roomType] || form.capacity })
               }}
             >
               {ROOM_TYPES.map((item) => <option key={item}>{item}</option>)}
@@ -171,19 +257,6 @@ export default function RoomsPage() {
           </FormField>
           <FormField label="Capacity" error={errors.capacity}>
             <input type="number" className={inputClass} value={form.capacity} onChange={(event) => setForm({ ...form, capacity: Number(event.target.value) })} />
-          </FormField>
-          <FormField label="Monthly fee" error={errors.monthlyFee}>
-            <input type="number" className={inputClass} value={form.monthlyFee} onChange={(event) => setForm({ ...form, monthlyFee: Number(event.target.value) })} />
-          </FormField>
-          <FormField label="Status">
-            <select className={inputClass} value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}>
-              {ROOM_STATUSES.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </FormField>
-          <FormField label="Gender wing">
-            <select className={inputClass} value={form.gender} onChange={(event) => setForm({ ...form, gender: event.target.value })}>
-              {GENDERS.map((item) => <option key={item}>{item}</option>)}
-            </select>
           </FormField>
         </div>
       </FormDialog>

@@ -5,67 +5,64 @@ import PageHeader from '../../components/common/PageHeader'
 import SearchBar from '../../components/common/SearchBar'
 import FilterPanel from '../../components/common/FilterPanel'
 import DataTable from '../../components/tables/DataTable'
-import StatusBadge from '../../components/common/StatusBadge'
 import FormDialog from '../../components/common/FormDialog'
 import ConfirmationDialog from '../../components/common/ConfirmationDialog'
+import ErrorState from '../../components/common/ErrorState'
 import FormField, { inputClass } from '../../components/forms/FormField'
 import { useAppData } from '../../context/AppDataContext'
 import { useAuth } from '../../context/AuthContext'
 import { usePagination } from '../../hooks/usePagination'
 import { studentService } from '../../services/studentService'
-import { ACCOUNT_STATUSES, DEPARTMENTS, GENDERS, YEARS } from '../../utils/constants'
+import { DEPARTMENTS, YEARS } from '../../utils/constants'
 import { hasErrors, validateStudent } from '../../utils/validators'
 
 const emptyForm = {
+  studentNumber: '',
   name: '',
   email: '',
   phone: '',
   department: 'CSE',
   yearOfStudy: 1,
-  gender: 'Female',
-  guardian: '',
-  guardianPhone: '',
-  address: '',
-  accountStatus: 'Active',
 }
 
 export default function StudentsPage() {
-  const { students } = useAppData()
+  const { students, resources, refresh } = useAppData()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const canMutate = user.role === 'ADMIN'
+  const canMutate = user?.role === 'ADMIN'
   const [query, setQuery] = useState('')
   const [department, setDepartment] = useState('all')
   const [year, setYear] = useState('all')
-  const [allocation, setAllocation] = useState('all')
   const [dialog, setDialog] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [toDelete, setToDelete] = useState(null)
+  const [serverError, setServerError] = useState('')
 
   const filtered = useMemo(() => {
     return students.filter((item) => {
-      const haystack = `${item.id} ${item.name} ${item.email} ${item.phone}`.toLowerCase()
+      const haystack = `${item.studentNumber} ${item.name} ${item.email} ${item.phone}`.toLowerCase()
       const matchesQuery = haystack.includes(query.toLowerCase())
       const matchesDept = department === 'all' || item.department === department
       const matchesYear = year === 'all' || String(item.yearOfStudy) === year
-      const matchesAlloc = allocation === 'all' || item.allocationStatus === allocation
-      return matchesQuery && matchesDept && matchesYear && matchesAlloc
+      return matchesQuery && matchesDept && matchesYear
     })
-  }, [students, query, department, year, allocation])
+  }, [students, query, department, year])
 
   const pager = usePagination(filtered)
 
   const openCreate = () => {
     setForm(emptyForm)
     setErrors({})
+    setServerError('')
     setDialog('create')
   }
 
   const openEdit = (row) => {
     setForm(row)
     setErrors({})
+    setServerError('')
     setDialog('edit')
   }
 
@@ -74,25 +71,49 @@ export default function StudentsPage() {
     setErrors(nextErrors)
     if (hasErrors(nextErrors)) return
     setSaving(true)
+    setServerError('')
     try {
-      if (dialog === 'create') await studentService.create(form)
-      else await studentService.update(form.id, form)
+      const payload = {
+        studentNumber: form.studentNumber.trim(),
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim() || null,
+        department: form.department,
+        yearOfStudy: Number(form.yearOfStudy),
+        roomId: form.roomId ? Number(form.roomId) : null,
+      }
+      if (dialog === 'create') await studentService.create(payload)
+      else await studentService.update(form.id, payload)
       setDialog(null)
+      await refresh.students()
+    } catch (error) {
+      setServerError(error.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const removeStudent = async () => {
+    setSaving(true)
+    setServerError('')
+    try {
+      await studentService.remove(toDelete.id)
+      setToDelete(null)
+      await refresh.students()
+    } catch (error) {
+      setServerError(error.message)
     } finally {
       setSaving(false)
     }
   }
 
   const columns = [
-    { key: 'id', header: 'Student ID' },
+    { key: 'studentNumber', header: 'Student ID' },
     { key: 'name', header: 'Name', render: (row) => <span className="font-medium text-navy-900">{row.name}</span> },
     { key: 'email', header: 'Email' },
     { key: 'phone', header: 'Phone' },
     { key: 'department', header: 'Department' },
     { key: 'yearOfStudy', header: 'Year' },
-    { key: 'gender', header: 'Gender' },
-    { key: 'allocationStatus', header: 'Allocation', render: (row) => <StatusBadge value={row.allocationStatus} /> },
-    { key: 'accountStatus', header: 'Account', render: (row) => <StatusBadge value={row.accountStatus} /> },
     {
       key: 'actions',
       header: 'Actions',
@@ -120,7 +141,7 @@ export default function StudentsPage() {
     <div>
       <PageHeader
         title="Students"
-        description="Resident directory with allocation and account status. Changes in this preview update mock state only."
+        description="Resident records retrieved from the Spring Boot API."
         actions={
           canMutate ? (
             <button type="button" onClick={openCreate} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white">
@@ -135,25 +156,32 @@ export default function StudentsPage() {
           filters={[
             { label: 'Department', value: department, onChange: setDepartment, options: [{ value: 'all', label: 'All departments' }, ...DEPARTMENTS.map((item) => ({ value: item, label: item }))] },
             { label: 'Year', value: year, onChange: setYear, options: [{ value: 'all', label: 'All years' }, ...YEARS.map((item) => ({ value: String(item), label: `Year ${item}` }))] },
-            { label: 'Allocation', value: allocation, onChange: setAllocation, options: [{ value: 'all', label: 'All statuses' }, { value: 'Allocated', label: 'Allocated' }, { value: 'Pending', label: 'Pending' }, { value: 'Waitlisted', label: 'Waitlisted' }] },
           ]}
         />
       </div>
-      <DataTable
-        columns={columns}
-        rows={pager.pageItems}
-        emptyIcon={Users}
-        page={pager.page}
-        totalPages={pager.totalPages}
-        total={pager.total}
-        onPageChange={pager.setPage}
-        onRowClick={(row) => navigate(`/students/${row.id}`)}
-      />
+      {serverError ? <ErrorState message={serverError} /> : null}
+      {resources.students.error ? (
+        <ErrorState message={resources.students.error} onRetry={refresh.students} />
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={pager.pageItems}
+          loading={resources.students.loading}
+          emptyTitle={students.length ? 'No matching students.' : 'No students registered yet.'}
+          emptyDescription={students.length ? 'Try adjusting search or filters.' : 'Student records will appear here after they are created.'}
+          emptyIcon={Users}
+          page={pager.page}
+          totalPages={pager.totalPages}
+          total={pager.total}
+          onPageChange={pager.setPage}
+          onRowClick={(row) => navigate(`/students/${row.id}`)}
+        />
+      )}
 
       <FormDialog
         open={Boolean(dialog)}
         title={dialog === 'create' ? 'Add student' : 'Edit student'}
-        subtitle="Student records will be persisted by Spring Data JPA in the production API."
+        subtitle="Student records are saved by the Spring Boot API."
         onClose={() => setDialog(null)}
         footer={
           <div className="flex justify-end gap-3">
@@ -167,6 +195,9 @@ export default function StudentsPage() {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Student number" error={errors.studentNumber}>
+            <input className={inputClass} value={form.studentNumber || ''} onChange={(event) => setForm({ ...form, studentNumber: event.target.value })} />
+          </FormField>
           <FormField label="Full name" error={errors.name}>
             <input className={inputClass} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
           </FormField>
@@ -186,39 +217,16 @@ export default function StudentsPage() {
               {YEARS.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </FormField>
-          <FormField label="Gender" error={errors.gender}>
-            <select className={inputClass} value={form.gender} onChange={(event) => setForm({ ...form, gender: event.target.value })}>
-              {GENDERS.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </FormField>
-          <FormField label="Guardian">
-            <input className={inputClass} value={form.guardian} onChange={(event) => setForm({ ...form, guardian: event.target.value })} />
-          </FormField>
-          <FormField label="Account status">
-            <select className={inputClass} value={form.accountStatus} onChange={(event) => setForm({ ...form, accountStatus: event.target.value })}>
-              {ACCOUNT_STATUSES.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </FormField>
-          <div className="sm:col-span-2">
-            <FormField label="Address">
-              <input className={inputClass} value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} />
-            </FormField>
-          </div>
         </div>
       </FormDialog>
 
       <ConfirmationDialog
         open={Boolean(toDelete)}
         title="Delete student"
-        message={`Remove ${toDelete?.name} from the demo directory? This does not call the backend.`}
+        message={`Permanently delete ${toDelete?.name} from the student records?`}
         confirmLabel="Delete"
         onClose={() => setToDelete(null)}
-        onConfirm={async () => {
-          setSaving(true)
-          await studentService.remove(toDelete.id)
-          setSaving(false)
-          setToDelete(null)
-        }}
+        onConfirm={removeStudent}
         loading={saving}
       />
     </div>

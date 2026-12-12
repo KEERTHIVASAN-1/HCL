@@ -26,9 +26,10 @@ export function minLength(value, length, label) {
 
 export function validateStudent(form) {
   return {
+    studentNumber: required(form.studentNumber, 'Student number'),
     name: required(form.name, 'Name'),
     email: isEmail(form.email),
-    phone: isPhone(form.phone),
+    phone: form.phone ? isPhone(form.phone) : '',
     department: required(form.department, 'Department'),
     yearOfStudy: required(form.yearOfStudy, 'Year of study'),
     gender: required(form.gender, 'Gender'),
@@ -38,11 +39,10 @@ export function validateStudent(form) {
 export function validateRoom(form) {
   return {
     roomNumber: required(form.roomNumber, 'Room number'),
-    block: required(form.block, 'Block'),
+    hostelBlockId: required(form.hostelBlockId, 'Hostel block'),
     floor: required(form.floor, 'Floor'),
     roomType: required(form.roomType, 'Room type'),
     capacity: required(form.capacity, 'Capacity'),
-    monthlyFee: required(form.monthlyFee, 'Monthly fee'),
   }
 }
 

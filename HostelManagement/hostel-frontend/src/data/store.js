@@ -1,6 +1,16 @@
-import { cloneInitialState } from './mockData'
+const emptyState = () => ({
+  students: [],
+  rooms: [],
+  hostelBlocks: [],
+  fees: [],
+  complaints: [],
+  applications: [],
+  allocations: [],
+  notifications: [],
+  activities: [],
+})
 
-let state = cloneInitialState()
+let state = emptyState()
 const listeners = new Set()
 
 export function getState() {
@@ -20,6 +30,6 @@ export function subscribe(listener) {
 }
 
 export function resetStore() {
-  state = cloneInitialState()
+  state = emptyState()
   listeners.forEach((listener) => listener(state))
 }

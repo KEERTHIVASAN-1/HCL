@@ -25,7 +25,7 @@ const titles = {
 }
 
 export default function Navbar({ onMenu }) {
-  const { user, logout, isDemo } = useAuth()
+  const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -52,11 +52,6 @@ export default function Navbar({ onMenu }) {
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-      {isDemo ? (
-        <div className="bg-navy-900 px-4 py-1.5 text-center text-[11px] text-slate-200">
-          Frontend preview with mock data. Demo login is not real authentication. Spring Boot JWT will replace this later.
-        </div>
-      ) : null}
       <div className="flex items-center gap-3 px-4 py-3 lg:px-6">
         <button type="button" onClick={onMenu} className="rounded-lg border border-slate-200 p-2 text-slate-600 lg:hidden">
           <Menu className="h-4 w-4" />

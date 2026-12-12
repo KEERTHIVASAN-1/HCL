@@ -2,17 +2,14 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Building2, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { demoAccounts } from '../../data/mockData'
-import { DEMO_NOTICE } from '../../utils/constants'
 import { isEmail, minLength } from '../../utils/validators'
 import FormField, { inputClass } from '../../components/forms/FormField'
 
 export default function LoginPage() {
-  const { user, login, loading, error, setError } = useAuth()
+  const { user, login, loading, error } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('admin@hostelhub.edu')
-  const [password, setPassword] = useState('demo123')
-  const [remember, setRemember] = useState(true)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [forgotMessage, setForgotMessage] = useState('')
@@ -29,7 +26,7 @@ export default function LoginPage() {
     setFieldErrors(nextErrors)
     if (nextErrors.email || nextErrors.password) return
     try {
-      await login(email, password, remember)
+      await login(email, password)
       navigate('/dashboard')
     } catch {
       /* error is stored in auth context */
@@ -50,15 +47,14 @@ export default function LoginPage() {
         </div>
         <div>
           <h1 className="max-w-md text-3xl font-semibold leading-tight text-white">
-            A focused operations workspace for hostel administration.
+            Manage live hostel blocks, rooms and student records.
           </h1>
           <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
-            Track occupancy, allocate rooms, handle complaints and review fees from one professional console. Role-based access keeps student, warden and admin work clearly separated.
+            Supported records are retrieved from the Spring Boot API. Sign-in requires backend authentication, which has not yet been implemented.
           </p>
         </div>
-        <p className="text-xs text-slate-500">Prepared for Spring Boot + JWT backend integration.</p>
+        <p className="text-xs text-slate-500">Authentication requires a backend identity and role service, which is not yet available.</p>
       </section>
-
       <section className="flex items-center justify-center bg-slate-50 px-4 py-10">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-card">
           <div className="mb-6 lg:hidden">
@@ -66,7 +62,7 @@ export default function LoginPage() {
             <p className="text-sm text-slate-500">Hostel Management System</p>
           </div>
           <h2 className="text-xl font-semibold text-navy-900">Sign in</h2>
-          <p className="mt-1 text-sm text-slate-500">Use a demo account to preview the role-based workspace.</p>
+          <p className="mt-1 text-sm text-slate-500">Authentication is not available until the Spring Boot authentication module is implemented.</p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
             <FormField label="Email" error={fieldErrors.email}>
@@ -91,12 +87,12 @@ export default function LoginPage() {
             </FormField>
             <div className="flex items-center justify-between text-sm">
               <label className="flex items-center gap-2 text-slate-600">
-                <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-                Remember me
+                <input type="checkbox" disabled />
+                Remember me (unavailable)
               </label>
               <button
                 type="button"
-                onClick={() => setForgotMessage('Password reset is UI-only. Connect Spring Security later.')}
+                onClick={() => setForgotMessage('Password reset is unavailable until backend authentication is implemented.')}
                 className="font-medium text-brand-700"
               >
                 Forgot password
@@ -113,30 +109,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Demo accounts</p>
-            <div className="mt-2 space-y-2">
-              {demoAccounts.map((account) => (
-                <button
-                  key={account.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(account.email)
-                    setPassword(account.password)
-                    setError('')
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-left text-sm hover:bg-slate-50"
-                >
-                  <span>
-                    <span className="block font-medium text-navy-900">{account.role}</span>
-                    <span className="text-xs text-slate-500">{account.email}</span>
-                  </span>
-                  <span className="text-xs text-slate-400">password: demo123</span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-4 text-xs leading-5 text-slate-500">{DEMO_NOTICE}</p>
-          </div>
         </div>
       </section>
     </div>

@@ -289,7 +289,7 @@ class ApiIntegrationTests {
 
         mockMvc.perform(put("/api/students/" + unassignedStudentId + "/room/" + roomId))
                 .andExpect(status().isConflict());
-        mockMvc.perform(get("/api/students/" + assignedStudentId + "/room/999999"))
+        mockMvc.perform(put("/api/students/" + assignedStudentId + "/room/999999"))
                 .andExpect(status().isNotFound());
         mockMvc.perform(put("/api/students/999999/room/" + roomId))
                 .andExpect(status().isNotFound());
