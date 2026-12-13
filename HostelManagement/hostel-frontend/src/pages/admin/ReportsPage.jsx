@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Building2, Users } from 'lucide-react'
+import { Building2, Users, Wallet } from 'lucide-react'
 import PageHeader from '../../components/common/PageHeader'
 import ChartCard from '../../components/charts/ChartCard'
 import StatCard from '../../components/common/StatCard'
@@ -8,34 +8,48 @@ import EmptyState from '../../components/common/EmptyState'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
 import { useAppData } from '../../context/AppDataContext'
+import { dashboardService } from '../../services/dashboardService'
 
 export default function ReportsPage() {
-  const { students, rooms, hostelBlocks, resources, refresh } = useAppData()
-  const occupancyByBlock = useMemo(() => {
-    const groups = new Map(
-      hostelBlocks.map((block) => [String(block.id), {
-        block: block.name || `Block ${block.code}`,
-        occupied: 0,
-        capacity: 0,
-      }]),
-    )
-    rooms.forEach((room) => {
-      const key = String(room.hostelBlockId)
-      const group = groups.get(key)
-      if (group) {
-        group.occupied += Number(room.occupied || 0)
-        group.capacity += Number(room.capacity || 0)
-      }
-    })
-    return [...groups.values()]
-  }, [rooms, hostelBlocks])
+  const { resources, refresh } = useAppData()
+  const [summary, setSummary] = useState(null)
+  const [occupancyByBlock, setOccupancyByBlock] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [requestVersion, setRequestVersion] = useState(0)
 
-  const error = resources.students.error || resources.rooms.error || resources.hostelBlocks.error
-  const loading = resources.students.loading || resources.rooms.loading || resources.hostelBlocks.loading
+  const loadReports = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const [currentSummary, occupancy] = await Promise.all([
+        dashboardService.getSummary(),
+        dashboardService.getOccupancyByBlock(),
+      ])
+      if (!Array.isArray(occupancy)) throw new Error('The backend returned an invalid occupancy report.')
+      setSummary(currentSummary)
+      setOccupancyByBlock(occupancy)
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
-  if (error) return <ErrorState message={error} onRetry={() => refresh.all()} />
-  if (loading) return <LoadingState label="Loading report data…" />
-  if (!students.length && !rooms.length && !hostelBlocks.length) {
+  useEffect(() => {
+    loadReports()
+  }, [loadReports, requestVersion])
+
+  const resourceError = resources.students.error || resources.rooms.error || resources.hostelBlocks.error
+  const resourceLoading = resources.students.loading || resources.rooms.loading || resources.hostelBlocks.loading
+  const retry = () => {
+    refresh.all()
+    setRequestVersion((value) => value + 1)
+  }
+
+  if (resourceError || error) return <ErrorState message={resourceError || error} onRetry={retry} />
+  if (resourceLoading || loading) return <LoadingState label="Loading report data…" />
+  if (!summary?.students && !summary?.rooms && !summary?.hostelBlocks) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white shadow-card">
         <EmptyState title="No report data available" description="Create hostel blocks, rooms and student records to populate reports." />
@@ -47,11 +61,14 @@ export default function ReportsPage() {
     <div>
       <PageHeader title="Reports" description="Current student, room and occupancy data retrieved from the backend." />
       <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard label="Students" value={students.length} icon={Users} />
-        <StatCard label="Rooms" value={rooms.length} icon={Building2} tone="green" />
+        <StatCard label="Students" value={summary.students} icon={Users} />
+        <StatCard label="Rooms" value={summary.rooms} icon={Building2} tone="green" />
+        <StatCard label="Pending applications" value={summary.pendingApplications} icon={Users} tone="blue" />
+        <StatCard label="Open complaints" value={summary.openComplaints} icon={Building2} tone="orange" />
+        <StatCard label="Outstanding fees" value={Number(summary.outstandingFees).toFixed(2)} icon={Wallet} tone="orange" />
       </div>
       <div className="mt-6 grid gap-4 xl:grid-cols-2">
-        <ChartCard title="Occupancy by block" description="Occupied beds versus total capacity in each live hostel block.">
+        <ChartCard title="Occupancy by block" description="Occupied beds versus capacity calculated from persisted room and student records.">
           {occupancyByBlock.length ? (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={occupancyByBlock}>
@@ -71,7 +88,7 @@ export default function ReportsPage() {
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="text-sm font-semibold text-navy-900">Other reports</h2>
           <p className="mt-2 text-sm text-slate-600">
-            Fee, application and historical trend reports are unavailable until their backend APIs are implemented.
+            Historical trends are not reported because the system does not store event or allocation history. Values above reflect the current database state.
           </p>
         </section>
       </div>

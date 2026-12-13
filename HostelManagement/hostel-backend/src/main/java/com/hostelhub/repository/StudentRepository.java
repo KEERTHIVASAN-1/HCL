@@ -30,4 +30,6 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     long countByRoom_Id(Long roomId);
 
     long countByRoom_IdAndIdNot(Long roomId, Long studentId);
+
+    long countByRoomIsNotNull();
 }

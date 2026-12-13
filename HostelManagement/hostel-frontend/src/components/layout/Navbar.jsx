@@ -83,7 +83,7 @@ export default function Navbar({ onMenu }) {
             </span>
             <span className="hidden text-left text-sm md:block">
               <span className="block font-medium text-navy-900">{user.name}</span>
-              <span className="block text-xs text-slate-500">{user.title}</span>
+              <span className="block text-xs text-slate-500">{user.role}</span>
             </span>
           </button>
           {menuOpen ? (
@@ -93,9 +93,9 @@ export default function Navbar({ onMenu }) {
               </Link>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   setMenuOpen(false)
-                  logout()
+                  await logout()
                   navigate('/login')
                 }}
                 className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"

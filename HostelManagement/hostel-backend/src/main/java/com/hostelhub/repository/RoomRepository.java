@@ -59,4 +59,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     @EntityGraph(attributePaths = "hostelBlock")
     @Query("select r from Room r where r.id = :id")
     Optional<Room> findByIdForUpdate(@Param("id") Long id);
+
+    @Query("select coalesce(sum(room.capacity), 0) from Room room")
+    long sumCapacity();
 }

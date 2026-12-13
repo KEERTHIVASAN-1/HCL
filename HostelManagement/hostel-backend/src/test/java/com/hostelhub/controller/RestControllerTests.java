@@ -3,6 +3,10 @@ package com.hostelhub.controller;
 import com.hostelhub.entity.HostelBlock;
 import com.hostelhub.entity.Room;
 import com.hostelhub.entity.Student;
+import com.hostelhub.repository.AccountRepository;
+import com.hostelhub.repository.AuthSessionRepository;
+import com.hostelhub.security.ApiSecurityErrorHandler;
+import com.hostelhub.security.BearerTokenAuthenticationFilter;
 import com.hostelhub.exception.BusinessRuleViolationException;
 import com.hostelhub.exception.DuplicateResourceException;
 import com.hostelhub.exception.ResourceNotFoundException;
@@ -12,6 +16,7 @@ import com.hostelhub.service.StudentService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -38,6 +43,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         RoomController.class,
         StudentController.class
 })
+@AutoConfigureMockMvc(addFilters = false)
 class RestControllerTests {
 
     @Autowired
@@ -51,6 +57,18 @@ class RestControllerTests {
 
     @MockitoBean
     private StudentService studentService;
+
+    @MockitoBean
+    private AuthSessionRepository authSessionRepository;
+
+    @MockitoBean
+    private AccountRepository accountRepository;
+
+    @MockitoBean
+    private ApiSecurityErrorHandler apiSecurityErrorHandler;
+
+    @MockitoBean
+    private BearerTokenAuthenticationFilter bearerTokenAuthenticationFilter;
 
     @Test
     void hostelBlockEndpointsReturnExpectedDtosAndStatuses() throws Exception {

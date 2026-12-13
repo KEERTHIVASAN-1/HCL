@@ -2,11 +2,16 @@ package com.hostelhub.controller;
 
 import com.hostelhub.dto.StudentRequest;
 import com.hostelhub.dto.StudentResponse;
+import com.hostelhub.dto.RoomResponse;
+import com.hostelhub.entity.Room;
+import com.hostelhub.security.AuthPrincipal;
+import com.hostelhub.service.RoomService;
 import com.hostelhub.service.StudentService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,9 +27,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class StudentController {
 
     private final StudentService studentService;
+    private final RoomService roomService;
 
-    public StudentController(StudentService studentService) {
+    public StudentController(StudentService studentService, RoomService roomService) {
         this.studentService = studentService;
+        this.roomService = roomService;
     }
 
     @GetMapping
@@ -37,6 +44,27 @@ public class StudentController {
     @GetMapping("/{id}")
     public StudentResponse getById(@PathVariable Long id) {
         return StudentResponse.from(studentService.getById(id));
+    }
+
+    @GetMapping("/me")
+    public StudentResponse getCurrentStudent(
+            @AuthenticationPrincipal AuthPrincipal principal
+    ) {
+        return StudentResponse.from(studentService.getById(principal.studentScopeOrNull()));
+    }
+
+    @GetMapping("/me/room")
+    public ResponseEntity<RoomResponse> getCurrentRoom(
+            @AuthenticationPrincipal AuthPrincipal principal
+    ) {
+        Room assignedRoom = studentService.getById(principal.studentScopeOrNull()).getRoom();
+        if (assignedRoom == null) {
+            return ResponseEntity.noContent().build();
+        }
+        Room room = roomService.getById(assignedRoom.getId());
+        return ResponseEntity.ok(
+                RoomResponse.from(room, roomService.getOccupancyCount(room.getId()))
+        );
     }
 
     @PutMapping("/{studentId}/room/{roomId}")

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BedDouble, Building2, Users } from 'lucide-react'
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
@@ -9,11 +9,16 @@ import EmptyState from '../../components/common/EmptyState'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
 import { useAppData } from '../../context/AppDataContext'
+import { dashboardService } from '../../services/dashboardService'
 
 const pieColors = ['#2563EB', '#0F766E', '#D97706', '#BE123C']
 
 export default function AdminDashboard() {
-  const { students, rooms, resources, refresh } = useAppData()
+  const { students, rooms, hostelBlocks, resources, refresh } = useAppData()
+  const [summary, setSummary] = useState(null)
+  const [summaryLoading, setSummaryLoading] = useState(true)
+  const [summaryError, setSummaryError] = useState('')
+  const [requestVersion, setRequestVersion] = useState(0)
   const roomDistribution = useMemo(() => {
     const groups = {}
     rooms.forEach((room) => {
@@ -22,23 +27,40 @@ export default function AdminDashboard() {
     return Object.entries(groups).map(([name, value]) => ({ name, value }))
   }, [rooms])
 
-  const error = resources.students.error || resources.rooms.error
-  const loading = resources.students.loading || resources.rooms.loading
+  const loadSummary = useCallback(async () => {
+    setSummaryLoading(true)
+    setSummaryError('')
+    try {
+      setSummary(await dashboardService.getSummary())
+    } catch (error) {
+      setSummaryError(error.message)
+    } finally {
+      setSummaryLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadSummary()
+  }, [loadSummary, requestVersion])
+
+  const error = resources.students.error || resources.rooms.error || summaryError
+  const loading = resources.students.loading || resources.rooms.loading || summaryLoading
+  const retry = () => {
+    refresh.all()
+    setRequestVersion((value) => value + 1)
+  }
 
   if (error) {
-    return <ErrorState message={error} onRetry={() => refresh.all()} />
+    return <ErrorState message={error} onRetry={retry} />
   }
   if (loading) return <LoadingState label="Loading student and room records…" />
-  if (students.length === 0 && rooms.length === 0) {
+  if (!summary?.students && !summary?.rooms && !hostelBlocks.length) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white shadow-card">
         <EmptyState title="No dashboard data yet" description="Create hostel blocks, rooms and student records to populate this overview." />
       </div>
     )
   }
-
-  const occupiedBeds = rooms.reduce((sum, room) => sum + Number(room.occupied || 0), 0)
-  const availableBeds = rooms.reduce((sum, room) => sum + Number(room.availableSeats || 0), 0)
 
   return (
     <div>
@@ -53,10 +75,10 @@ export default function AdminDashboard() {
         }
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total students" value={students.length} icon={Users} tone="navy" />
-        <StatCard label="Total rooms" value={rooms.length} icon={Building2} tone="blue" />
-        <StatCard label="Occupied beds" value={occupiedBeds} icon={BedDouble} tone="green" />
-        <StatCard label="Available beds" value={availableBeds} icon={BedDouble} tone="blue" />
+        <StatCard label="Total students" value={summary.students} icon={Users} tone="navy" />
+        <StatCard label="Total rooms" value={summary.rooms} icon={Building2} tone="blue" />
+        <StatCard label="Occupied beds" value={summary.occupiedBeds} icon={BedDouble} tone="green" />
+        <StatCard label="Available beds" value={summary.availableBeds} icon={BedDouble} tone="blue" />
       </div>
 
       <div className="mt-6 grid gap-4 xl:grid-cols-2">

@@ -5,6 +5,14 @@ export const studentService = {
     const { data } = await api.get('/students')
     return data
   },
+  async getMe() {
+    const { data } = await api.get('/students/me')
+    return data
+  },
+  async getMyRoom() {
+    const response = await api.get('/students/me/room')
+    return response.data || null
+  },
   async getById(id) {
     const { data } = await api.get(`/students/${id}`)
     return data

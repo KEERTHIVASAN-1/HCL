@@ -8,7 +8,7 @@ import { useAppData } from '../../context/AppDataContext'
 
 export default function StudentDashboard() {
   const { user } = useAuth()
-  const { studentMap, roomMap, resources, refresh, students } = useAppData()
+  const { studentMap, roomMap, resources, refresh, roommates } = useAppData()
   const student = studentMap[String(user?.studentId || user?.studentNumber || '')]
   const hasError = resources.students.error || resources.rooms.error
 
@@ -19,16 +19,12 @@ export default function StudentDashboard() {
   if (!student) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white shadow-card">
-        <EmptyState title="Student profile unavailable" description="A student profile matching the authenticated account was not returned by the backend. Authentication is not currently implemented." />
+        <EmptyState title="Student profile unavailable" description="No student record is linked to this signed-in account." />
       </div>
     )
   }
 
   const room = student.roomId ? roomMap[String(student.roomId)] : null
-  const roommates = students.filter(
-    (item) => String(item.roomId) === String(student.roomId) && String(item.id) !== String(student.id),
-  )
-
   return (
     <div>
       <PageHeader
@@ -58,7 +54,7 @@ export default function StudentDashboard() {
         </section>
       </div>
       <p className="mt-5 text-sm text-slate-500">
-        Fees, applications, complaints and allocation history are not shown because their backend APIs are not implemented.
+        Allocation history is not stored; only your current room assignment is shown.
       </p>
     </div>
   )

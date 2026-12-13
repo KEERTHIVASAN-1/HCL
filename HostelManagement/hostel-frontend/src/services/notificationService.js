@@ -1,11 +1,12 @@
-import { BackendFeatureUnavailableError } from './featureUnavailable'
-
-const unavailable = () => {
-  throw new BackendFeatureUnavailableError('Notifications')
-}
+import api from './api'
 
 export const notificationService = {
-  getAll: unavailable,
-  markRead: unavailable,
-  markAllRead: unavailable,
+  async getAll() {
+    const { data } = await api.get('/notifications')
+    return data
+  },
+  async markRead(id) {
+    const { data } = await api.put(`/notifications/${id}/read`)
+    return data
+  },
 }

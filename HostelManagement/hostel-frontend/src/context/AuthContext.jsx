@@ -5,12 +5,34 @@ const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(
+    () => Boolean(sessionStorage.getItem('hostelhub-access-token')),
+  )
   const [error, setError] = useState('')
 
   useEffect(() => {
     localStorage.removeItem('hostelhub-demo-session')
     sessionStorage.removeItem('hostelhub-demo-session')
+    const token = sessionStorage.getItem('hostelhub-access-token')
+    if (!token) {
+      return
+    }
+
+    let active = true
+    authService.getCurrentUser()
+      .then((user) => {
+        if (active) setSession({ token, user })
+      })
+      .catch(() => {
+        sessionStorage.removeItem('hostelhub-access-token')
+        if (active) setSession(null)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [])
 
   const login = async (email, password) => {
@@ -28,8 +50,15 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const logout = () => {
-    setSession(null)
+  const logout = async () => {
+    try {
+      await authService.logout()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSession(null)
+      sessionStorage.removeItem('hostelhub-access-token')
+    }
   }
 
   const value = useMemo(

@@ -3,13 +3,17 @@ package com.hostelhub.controller;
 import com.hostelhub.dto.RoomRequest;
 import com.hostelhub.dto.RoomResponse;
 import com.hostelhub.dto.StudentResponse;
+import com.hostelhub.exception.ResourceNotFoundException;
 import com.hostelhub.entity.Room;
+import com.hostelhub.security.AuthPrincipal;
 import com.hostelhub.service.HostelBlockService;
 import com.hostelhub.service.RoomService;
+import com.hostelhub.service.StudentService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,10 +31,16 @@ public class RoomController {
 
     private final RoomService roomService;
     private final HostelBlockService hostelBlockService;
+    private final StudentService studentService;
 
-    public RoomController(RoomService roomService, HostelBlockService hostelBlockService) {
+    public RoomController(
+            RoomService roomService,
+            HostelBlockService hostelBlockService,
+            StudentService studentService
+    ) {
         this.roomService = roomService;
         this.hostelBlockService = hostelBlockService;
+        this.studentService = studentService;
     }
 
     @GetMapping
@@ -51,8 +61,19 @@ public class RoomController {
     }
 
     @GetMapping("/{roomId}/students")
-    public List<StudentResponse> getStudentsByRoomId(@PathVariable Long roomId) {
-        return roomService.getStudentsByRoomId(roomId).stream()
+    public List<StudentResponse> getStudentsByRoomId(
+            @PathVariable Long roomId,
+            @AuthenticationPrincipal AuthPrincipal principal
+    ) {
+        Room room = roomService.getById(roomId);
+        Long studentId = principal == null ? null : principal.studentScopeOrNull();
+        if (studentId != null) {
+            Room assignedRoom = studentService.getById(studentId).getRoom();
+            if (assignedRoom == null || !roomId.equals(assignedRoom.getId())) {
+                throw new ResourceNotFoundException("Room with ID " + roomId + " was not found.");
+            }
+        }
+        return roomService.getStudentsByRoomId(room.getId()).stream()
                 .map(StudentResponse::from)
                 .toList();
     }

@@ -3,6 +3,7 @@ import { getState, setState as setStoreState, subscribe } from '../data/store'
 import { hostelBlockService } from '../services/hostelBlockService'
 import { roomService } from '../services/roomService'
 import { studentService } from '../services/studentService'
+import { useAuth } from './AuthContext'
 
 const AppDataContext = createContext(null)
 
@@ -13,8 +14,10 @@ const initialResourceStatus = {
 }
 
 export function AppDataProvider({ children }) {
+  const { user } = useAuth()
   const [data, setData] = useState(getState())
   const [resources, setResources] = useState(initialResourceStatus)
+  const [roommates, setRoommates] = useState([])
 
   useEffect(() => subscribe(setData), [])
 
@@ -47,23 +50,62 @@ export function AppDataProvider({ children }) {
     }
   }, [])
 
+  const loadStudents = useCallback(
+    () => loadResource('students', async () => {
+        if (user?.role !== 'STUDENT') return studentService.getAll()
+        const student = await studentService.getMe()
+        const roomStudents = student.roomId
+          ? await roomService.getStudents(student.roomId)
+          : []
+        setRoommates(roomStudents.filter((item) => String(item.id) !== String(student.id)))
+        return [student]
+      }),
+    [loadResource, user],
+  )
+
+  const loadRooms = useCallback(
+    () => loadResource('rooms', async () => {
+        if (user?.role !== 'STUDENT') return roomService.getAll()
+        const room = await studentService.getMyRoom()
+        return room ? [room] : []
+      }),
+    [loadResource, user],
+  )
+
   const refresh = useMemo(
     () => ({
-      students: () => loadResource('students', () => studentService.getAll()),
-      rooms: () => loadResource('rooms', () => roomService.getAll()),
+      students: loadStudents,
+      rooms: loadRooms,
       hostelBlocks: () => loadResource('hostelBlocks', () => hostelBlockService.getAll()),
-      all: () => Promise.all([
-        loadResource('students', () => studentService.getAll()),
-        loadResource('rooms', () => roomService.getAll()),
-        loadResource('hostelBlocks', () => hostelBlockService.getAll()),
-      ]),
+      all: () => user
+        ? Promise.all([
+          loadStudents(),
+          loadRooms(),
+          loadResource('hostelBlocks', () => hostelBlockService.getAll()),
+        ])
+        : Promise.resolve([]),
     }),
-    [loadResource],
+    [loadResource, loadStudents, loadRooms, user],
   )
 
   useEffect(() => {
-    refresh.all()
-  }, [refresh])
+    if (user) {
+      refresh.all()
+    } else {
+      setStoreState({
+        students: [],
+        rooms: [],
+        hostelBlocks: [],
+        fees: [],
+        complaints: [],
+        applications: [],
+        allocations: [],
+        notifications: [],
+        activities: [],
+      })
+      setRoommates([])
+    }
+  }, [refresh, user])
 
   const lookups = useMemo(() => {
     const studentMap = Object.fromEntries(
@@ -77,7 +119,7 @@ export function AppDataProvider({ children }) {
   }, [data.students, data.rooms])
 
   return (
-    <AppDataContext.Provider value={{ ...data, ...lookups, resources, refresh }}>
+    <AppDataContext.Provider value={{ ...data, ...lookups, roommates, resources, refresh }}>
       {children}
     </AppDataContext.Provider>
   )

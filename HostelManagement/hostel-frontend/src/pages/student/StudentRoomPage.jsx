@@ -11,12 +11,9 @@ import { studentService } from '../../services/studentService'
 
 export default function StudentRoomPage() {
   const { user } = useAuth()
-  const { studentMap, roomMap, students, resources, refresh } = useAppData()
+  const { studentMap, roomMap, roommates, resources, refresh } = useAppData()
   const student = studentMap[String(user?.studentId || user?.studentNumber || '')]
   const room = student?.roomId ? roomMap[String(student.roomId)] : null
-  const roommates = students.filter(
-    (item) => String(item.roomId) === String(student?.roomId) && String(item.id) !== String(student?.id),
-  )
   const [confirmVacate, setConfirmVacate] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -30,7 +27,7 @@ export default function StudentRoomPage() {
   if (!student) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white shadow-card">
-        <EmptyState title="Student profile unavailable" description="A student record matching the authenticated account was not returned by the backend." />
+        <EmptyState title="Student profile unavailable" description="No student record is linked to this signed-in account." />
       </div>
     )
   }

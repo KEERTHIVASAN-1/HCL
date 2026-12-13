@@ -50,10 +50,10 @@ export default function LoginPage() {
             Manage live hostel blocks, rooms and student records.
           </h1>
           <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
-            Supported records are retrieved from the Spring Boot API. Sign-in requires backend authentication, which has not yet been implemented.
+            Sign in with an account provisioned by a HostelHub administrator.
           </p>
         </div>
-        <p className="text-xs text-slate-500">Authentication requires a backend identity and role service, which is not yet available.</p>
+        <p className="text-xs text-slate-500">Secure account access is managed by HostelHub administrators.</p>
       </section>
       <section className="flex items-center justify-center bg-slate-50 px-4 py-10">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-card">
@@ -62,19 +62,21 @@ export default function LoginPage() {
             <p className="text-sm text-slate-500">Hostel Management System</p>
           </div>
           <h2 className="text-xl font-semibold text-navy-900">Sign in</h2>
-          <p className="mt-1 text-sm text-slate-500">Authentication is not available until the Spring Boot authentication module is implemented.</p>
+          <p className="mt-1 text-sm text-slate-500">Use the account email and password provided by your administrator.</p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
             <FormField label="Email" error={fieldErrors.email}>
-              <input className={inputClass} value={email} onChange={(event) => setEmail(event.target.value)} />
+              <input className={inputClass} type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
             </FormField>
             <FormField label="Password" error={fieldErrors.password}>
               <div className="relative">
                 <input
                   className={`${inputClass} pr-10`}
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
+                  required
                 />
                 <button
                   type="button"
@@ -92,7 +94,7 @@ export default function LoginPage() {
               </label>
               <button
                 type="button"
-                onClick={() => setForgotMessage('Password reset is unavailable until backend authentication is implemented.')}
+                onClick={() => setForgotMessage('Contact a HostelHub administrator to reset your password.')}
                 className="font-medium text-brand-700"
               >
                 Forgot password

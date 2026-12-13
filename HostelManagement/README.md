@@ -32,4 +32,12 @@
 | Day | Concepts Applied | Project Progress |
 |---|---|---|
 | Day 1 | JVM/JRE/JDK, Agile User Stories | 8 User stories written with DoD |
-| Day 2 | Data Types, Arrays, Constants, Git | Constants + Sample data created |
+| Day 2 | Data Types, Arrays, Constants, Git | Static configuration and Git workflows |
+
+## Current Backend Integration
+
+The backend currently supports role-based account authentication, student/room/hostel-block management, current room assignment, fee records with manually verified offline payments, accommodation applications, complaints, notifications, dashboard summaries and current occupancy reports. Room assignment stores only a student's current room; allocation history and payment-gateway processing are not implemented.
+
+Configure `HOSTELHUB_BOOTSTRAP_ADMIN_EMAIL` and `HOSTELHUB_BOOTSTRAP_ADMIN_PASSWORD` in the backend process environment before first startup to provision the initial administrator. The password must be 12–72 characters. No default administrator credentials are provided. Administrators create Warden and student accounts through account management; student accounts must be linked to an existing student record.
+
+The frontend defaults to `http://localhost:8080/api` and allows the Vite development origin `http://localhost:5173`. Set `VITE_API_BASE_URL` in the frontend environment when using another API URL. Never commit actual credentials.
