@@ -1,5 +1,4 @@
 package com.hostelhub.controller;
-
 import com.hostelhub.dto.AuthUserResponse;
 import com.hostelhub.dto.ChangePasswordRequest;
 import com.hostelhub.dto.CreateAccountRequest;

@@ -32,7 +32,6 @@ export function validateStudent(form) {
     phone: form.phone ? isPhone(form.phone) : '',
     department: required(form.department, 'Department'),
     yearOfStudy: required(form.yearOfStudy, 'Year of study'),
-    gender: required(form.gender, 'Gender'),
   }
 }
 

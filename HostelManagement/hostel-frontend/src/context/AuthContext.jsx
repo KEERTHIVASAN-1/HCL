@@ -35,11 +35,23 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const login = async (email, password) => {
+  const login = async (email, password, expectedRole) => {
     setLoading(true)
     setError('')
     try {
       const result = await authService.login(email, password)
+      if (expectedRole && result.user?.role !== expectedRole) {
+        const roleNames = { ADMIN: 'Admin', WARDEN: 'Warden', STUDENT: 'Student' }
+        const actualRole = roleNames[result.user?.role] || 'unknown'
+        const expectedRoleName = roleNames[expectedRole] || expectedRole
+        const mismatchMessage = `This account is registered as ${actualRole}, not ${expectedRoleName}.`
+        try {
+          await authService.logout()
+        } catch (logoutError) {
+          throw new Error(`${mismatchMessage} The backend session could not be revoked: ${logoutError.message}`)
+        }
+        throw new Error(mismatchMessage)
+      }
       setSession(result)
       return result
     } catch (err) {

@@ -2,7 +2,9 @@ package com.hostelhub.controller;
 
 import com.hostelhub.dto.CreateAccountRequest;
 import com.hostelhub.entity.AccountRole;
+import com.hostelhub.entity.Student;
 import com.hostelhub.service.AuthService;
+import com.hostelhub.service.StudentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +40,9 @@ class AuthenticationIntegrationTests {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private StudentService studentService;
 
     @Test
     void loginRequiresValidCredentialsAndProtectedEndpointsRequireToken() throws Exception {
@@ -102,6 +107,45 @@ class AuthenticationIntegrationTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value("new@example.edu"))
                 .andExpect(jsonPath("$.role").value("WARDEN"));
+    }
+
+    @Test
+    void studentAccountCanUseCorrectedLoginEmailAndRemainsLinkedToTheExistingStudent() throws Exception {
+        authService.createAccount(new CreateAccountRequest(
+                "admin@example.edu",
+                "Hostel Administrator",
+                PASSWORD,
+                AccountRole.ADMIN,
+                null
+        ));
+        Student student = new Student();
+        student.setStudentNumber("STU-ACCOUNT-1");
+        student.setFullName("Student Account");
+        student.setEmail("registered@student.edu");
+        Student savedStudent = studentService.create(student, null);
+        String adminToken = loginToken();
+
+        mockMvc.perform(post("/api/auth/accounts")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"corrected-login@student.edu\","
+                                + "\"displayName\":\"Student Account\","
+                                + "\"password\":\"correct horse battery\","
+                                + "\"role\":\"STUDENT\",\"studentId\":" + savedStudent.getId() + "}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value("corrected-login@student.edu"))
+                .andExpect(jsonPath("$.studentId").value(savedStudent.getId()));
+
+        String studentToken = loginToken("corrected-login@student.edu");
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("corrected-login@student.edu"))
+                .andExpect(jsonPath("$.studentId").value(savedStudent.getId()));
+        mockMvc.perform(get("/api/students/" + savedStudent.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("registered@student.edu"));
     }
 
     @Test

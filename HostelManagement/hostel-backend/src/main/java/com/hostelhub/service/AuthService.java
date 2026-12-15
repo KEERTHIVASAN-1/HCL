@@ -94,9 +94,9 @@ public class AuthService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Student with ID " + request.studentId() + " was not found."
                     ));
-            if (!student.getEmail().equalsIgnoreCase(email)) {
+            if (studentRepository.existsByEmailIgnoreCaseAndIdNot(email, student.getId())) {
                 throw new BusinessRuleViolationException(
-                        "A student account email must match the linked student record."
+                        "A student account email cannot belong to another student record."
                 );
             }
         } else if (request.studentId() != null) {

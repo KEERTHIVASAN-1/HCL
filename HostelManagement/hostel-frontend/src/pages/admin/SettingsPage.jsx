@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAppData } from '../../context/AppDataContext'
 import { accountService } from '../../services/accountService'
 import { API_BASE_URL } from '../../services/api'
+import { isEmail } from '../../utils/validators'
 
 export default function SettingsPage() {
   const { user } = useAuth()
@@ -21,8 +22,10 @@ export default function SettingsPage() {
   const [email, setEmail] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
+  const [formErrors, setFormErrors] = useState({})
   const [passwords, setPasswords] = useState({})
 
   const loadAccounts = useCallback(async () => {
@@ -44,24 +47,73 @@ export default function SettingsPage() {
   }, [loadAccounts, requestVersion])
 
   const linkedStudentIds = new Set(accounts.map((account) => String(account.studentId)).filter(Boolean))
+  const availableStudents = students.filter(
+    (student) => !linkedStudentIds.has(String(student.id)),
+  )
+  const selectedStudent = availableStudents.find(
+    (student) => String(student.id) === studentId,
+  )
+
+  const validateAccountForm = () => {
+    const errors = {}
+    if (role === 'STUDENT' && !selectedStudent) {
+      errors.studentId = 'Select an existing student without an account.'
+    }
+    if (role !== 'STUDENT' && !displayName.trim()) {
+      errors.displayName = 'Account name is required.'
+    } else if (role !== 'STUDENT' && displayName.length > 100) {
+      errors.displayName = 'Account name must be 100 characters or fewer.'
+    }
+    if (!email.trim()) {
+      errors.email = 'Email is required.'
+    } else if (email.trim().length > 255) {
+      errors.email = 'Email must be 255 characters or fewer.'
+    } else {
+      errors.email = isEmail(email.trim())
+    }
+    if (!password.trim()) {
+      errors.password = 'Password is required.'
+    } else if (password.length < 12 || password.length > 72) {
+      errors.password = 'Password must be between 12 and 72 characters.'
+    }
+    if (confirmPassword !== password) {
+      errors.confirmPassword = 'Passwords do not match.'
+    }
+    setFormErrors(errors)
+    return Object.values(errors).some(Boolean)
+  }
+
+  const handleStudentChange = (event) => {
+    const nextStudentId = event.target.value
+    const nextStudent = availableStudents.find(
+      (student) => String(student.id) === nextStudentId,
+    )
+    setStudentId(nextStudentId)
+    setEmail(nextStudent?.email || '')
+    setFormErrors((current) => ({ ...current, studentId: '', email: '' }))
+  }
 
   const createAccount = async (event) => {
     event.preventDefault()
-    setSaving(true)
     setAccountsError('')
     setMessage('')
+    if (validateAccountForm()) return
+
+    setSaving(true)
     try {
       await accountService.create({
-        email: role === 'STUDENT' ? selectedStudent.email : email,
-        displayName: role === 'STUDENT' ? selectedStudent.name : displayName,
+        email: email.trim(),
+        displayName: role === 'STUDENT' ? selectedStudent.name : displayName.trim(),
         password,
         role,
-        studentId: role === 'STUDENT' ? Number(studentId) : null,
+        studentId: role === 'STUDENT' ? selectedStudent.id : null,
       })
       setPassword('')
+      setConfirmPassword('')
       setEmail('')
       setDisplayName('')
       setStudentId('')
+      setFormErrors({})
       setMessage('Account created successfully.')
       setRequestVersion((value) => value + 1)
     } catch (error) {
@@ -117,37 +169,99 @@ export default function SettingsPage() {
           {resources.students.error ? <div className="mt-4"><ErrorState message={resources.students.error} onRetry={refresh.students} /></div> : null}
           {accountsError ? <div className="mt-4"><ErrorState message={accountsError} onRetry={() => setRequestVersion((value) => value + 1)} /></div> : null}
           {message ? <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
-          <form onSubmit={createAccount} className="mt-5 grid gap-4 sm:grid-cols-2">
+          <form noValidate onSubmit={createAccount} className="mt-5 grid gap-4 sm:grid-cols-2">
             <FormField label="Role">
-              <select className={inputClass} value={role} onChange={(event) => setRole(event.target.value)}>
+              <select className={inputClass} value={role} onChange={(event) => {
+                const nextRole = event.target.value
+                setRole(nextRole)
+                setStudentId('')
+                if (nextRole === 'STUDENT' || role === 'STUDENT') setEmail('')
+                setFormErrors({})
+              }}>
                 <option value="STUDENT">Student</option>
                 <option value="WARDEN">Warden</option>
                 <option value="ADMIN">Administrator</option>
               </select>
             </FormField>
             {role === 'STUDENT' ? (
-              <FormField label="Student record">
-                <select className={inputClass} value={studentId} onChange={(event) => setStudentId(event.target.value)} required>
+              <FormField label="Student record" error={formErrors.studentId}>
+                <select
+                  className={inputClass}
+                  value={studentId}
+                  onChange={handleStudentChange}
+                  disabled={resources.students.loading || !availableStudents.length}
+                  aria-invalid={Boolean(formErrors.studentId)}
+                >
                   <option value="">Select a student</option>
-                  {students.filter((student) => !linkedStudentIds.has(String(student.id))).map((student) => (
+                  {availableStudents.map((student) => (
                     <option key={student.id} value={student.id}>{student.studentNumber} · {student.name}</option>
                   ))}
                 </select>
+                {!resources.students.loading && !availableStudents.length ? (
+                  <span className="mt-1 block text-xs text-slate-500">No students without an account are available.</span>
+                ) : null}
               </FormField>
             ) : (
-              <>
-                <FormField label="Account name">
-                  <input className={inputClass} value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={100} required />
-                </FormField>
-                <FormField label="Email">
-                  <input className={inputClass} type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={255} required />
-                </FormField>
-              </>
+              <FormField label="Account name" error={formErrors.displayName}>
+                <input
+                  className={inputClass}
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                  maxLength={100}
+                />
+              </FormField>
             )}
-            <FormField label="Temporary password (12–72 characters)">
-              <input className={inputClass} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={12} maxLength={72} required />
+            {role === 'STUDENT' && selectedStudent ? (
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm text-slate-600 sm:col-span-2">
+                <p><span className="font-medium text-navy-900">Student name:</span> {selectedStudent.name}</p>
+                <p><span className="font-medium text-navy-900">Student ID:</span> {selectedStudent.studentNumber}</p>
+                <p><span className="font-medium text-navy-900">Student record ID:</span> {selectedStudent.id}</p>
+                <p><span className="font-medium text-navy-900">Registered email:</span> {selectedStudent.email}</p>
+              </div>
+            ) : null}
+            <FormField label={role === 'STUDENT' ? 'Login email' : 'Email'} error={formErrors.email}>
+              <input
+                className={inputClass}
+                type="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  setFormErrors((current) => ({ ...current, email: '' }))
+                }}
+                maxLength={255}
+              />
             </FormField>
-            <button type="submit" disabled={saving || accountsLoading || (role === 'STUDENT' && !students.length)} className="w-fit rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+            <FormField label="Initial password (12–72 characters)" error={formErrors.password}>
+              <input
+                className={inputClass}
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  setFormErrors((current) => ({ ...current, password: '', confirmPassword: '' }))
+                }}
+                minLength={12}
+                maxLength={72}
+              />
+            </FormField>
+            <FormField label="Confirm password" error={formErrors.confirmPassword}>
+              <input
+                className={inputClass}
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value)
+                  setFormErrors((current) => ({ ...current, confirmPassword: '' }))
+                }}
+              />
+            </FormField>
+            <button
+              type="submit"
+              disabled={saving || accountsLoading || (role === 'STUDENT' && (resources.students.loading || !availableStudents.length))}
+              className="w-fit rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
               {saving ? 'Saving…' : 'Create account'}
             </button>
           </form>

@@ -24,6 +24,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     boolean existsByEmailAndIdNot(String email, Long id);
 
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
+
     @EntityGraph(attributePaths = "room")
     List<Student> findAllByRoom_Id(Long roomId);
 

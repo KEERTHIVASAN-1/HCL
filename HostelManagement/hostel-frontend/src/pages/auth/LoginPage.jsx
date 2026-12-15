@@ -5,9 +5,16 @@ import { useAuth } from '../../context/AuthContext'
 import { isEmail, minLength } from '../../utils/validators'
 import FormField, { inputClass } from '../../components/forms/FormField'
 
+const LOGIN_ROLES = [
+  { value: 'ADMIN', label: 'Admin' },
+  { value: 'WARDEN', label: 'Warden' },
+  { value: 'STUDENT', label: 'Student' },
+]
+
 export default function LoginPage() {
   const { user, login, loading, error } = useAuth()
   const navigate = useNavigate()
+  const [selectedRole, setSelectedRole] = useState('ADMIN')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -26,7 +33,7 @@ export default function LoginPage() {
     setFieldErrors(nextErrors)
     if (nextErrors.email || nextErrors.password) return
     try {
-      await login(email, password)
+      await login(email, password, selectedRole)
       navigate('/dashboard')
     } catch {
       /* error is stored in auth context */
@@ -61,7 +68,9 @@ export default function LoginPage() {
             <p className="text-lg font-semibold text-navy-900">HostelHub</p>
             <p className="text-sm text-slate-500">Hostel Management System</p>
           </div>
-          <h2 className="text-xl font-semibold text-navy-900">Sign in</h2>
+          <h2 className="text-xl font-semibold text-navy-900">
+            {LOGIN_ROLES.find((role) => role.value === selectedRole)?.label} Login
+          </h2>
           <p className="mt-1 text-sm text-slate-500">Use the account email and password provided by your administrator.</p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
@@ -110,7 +119,29 @@ export default function LoginPage() {
               {loading ? 'Signing in…' : 'Login'}
             </button>
           </form>
-
+          <div className="mt-6 border-t border-slate-100 pt-4">
+            <p className="text-sm font-medium text-slate-700">Login as</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {LOGIN_ROLES.map((role) => {
+                const isSelected = selectedRole === role.value
+                return (
+                  <button
+                    key={role.value}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedRole(role.value)}
+                    className={`rounded-lg border px-3 py-2 text-sm font-semibold transition ${
+                      isSelected
+                        ? 'border-brand-600 bg-brand-600 text-white'
+                        : 'border-slate-200 bg-white text-navy-900 hover:border-brand-300'
+                    }`}
+                  >
+                    {role.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </section>
     </div>
