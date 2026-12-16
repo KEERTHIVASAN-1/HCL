@@ -1,0 +1,9 @@
+com\hclhostel\day25\TaskController.class
+com\hclhostel\day25\TaskResponse.class
+com\hclhostel\day25\TaskRecord.class
+com\hclhostel\day25\CreateTaskRequest.class
+com\hclhostel\day25\Day25Application.class
+com\hclhostel\day25\TaskService.class
+com\hclhostel\day25\UpdateTaskStatusRequest.class
+com\hclhostel\day25\TaskStatus.class
+com\hclhostel\day25\ReplaceTaskRequest.class

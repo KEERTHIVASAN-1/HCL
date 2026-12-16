@@ -1,0 +1,5 @@
+lesson:
+  message: Production profile is active
+  profile: production
+server:
+  port: 8080

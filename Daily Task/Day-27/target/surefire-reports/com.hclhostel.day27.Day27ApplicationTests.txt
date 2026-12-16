@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.hclhostel.day27.Day27ApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.742 s -- in com.hclhostel.day27.Day27ApplicationTests

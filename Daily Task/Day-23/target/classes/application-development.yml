@@ -1,0 +1,5 @@
+lesson:
+  message: Development profile is active
+  profile: development
+server:
+  port: 8081
