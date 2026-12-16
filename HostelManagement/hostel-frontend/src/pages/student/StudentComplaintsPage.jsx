@@ -62,7 +62,7 @@ export default function StudentComplaintsPage() {
     <div>
       <PageHeader title="My complaints" description="Submit a hostel complaint and track its current status." />
       {actionError ? <div className="mb-4"><ErrorState message={actionError} /></div> : null}
-      {message ? <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
+      {message ? <p className="mb-4 rounded-lg bg-lime-50 px-3 py-2 text-sm text-lime-900">{message}</p> : null}
       <form onSubmit={submitComplaint} className="mb-6 max-w-2xl rounded-xl border border-slate-200 bg-white p-5 shadow-card">
         <div className="grid gap-4">
           <FormField label="Subject">

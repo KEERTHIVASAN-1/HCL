@@ -12,7 +12,7 @@ export default function OccupancyBar({ occupied, capacity }) {
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
         <div
-          className={`h-full ${percent >= 100 ? 'bg-slate-700' : percent >= 70 ? 'bg-orange-500' : 'bg-emerald-500'}`}
+          className={`h-full ${percent >= 100 ? 'bg-slate-700' : percent >= 70 ? 'bg-orange-500' : 'bg-lime-500'}`}
           style={{ width: `${percent}%` }}
         />
       </div>

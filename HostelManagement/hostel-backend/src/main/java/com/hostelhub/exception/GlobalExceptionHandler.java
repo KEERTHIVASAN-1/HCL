@@ -17,6 +17,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -101,6 +102,24 @@ public class GlobalExceptionHandler {
                 "The request conflicts with existing database data.",
                 request
         );
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiErrorResponse> handleResponseStatus(
+            ResponseStatusException exception,
+            HttpServletRequest request
+    ) {
+        int statusCode = exception.getStatusCode().value();
+        HttpStatus status = HttpStatus.resolve(statusCode);
+        String error = status == null ? "HTTP " + statusCode : status.getReasonPhrase();
+        ApiErrorResponse body = new ApiErrorResponse(
+                Instant.now(),
+                statusCode,
+                error,
+                exception.getReason(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(exception.getStatusCode()).body(body);
     }
 
     @ExceptionHandler(Exception.class)

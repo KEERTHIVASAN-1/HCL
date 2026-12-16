@@ -11,7 +11,7 @@ import LoadingState from '../../components/common/LoadingState'
 import { useAppData } from '../../context/AppDataContext'
 import { dashboardService } from '../../services/dashboardService'
 
-const pieColors = ['#2563EB', '#0F766E', '#D97706', '#BE123C']
+const pieColors = ['#D4AF37', '#F1CC4D', '#A77D08', '#E5B93A']
 
 export default function AdminDashboard() {
   const { students, rooms, hostelBlocks, resources, refresh } = useAppData()

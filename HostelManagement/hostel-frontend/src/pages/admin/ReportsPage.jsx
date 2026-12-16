@@ -72,13 +72,13 @@ export default function ReportsPage() {
           {occupancyByBlock.length ? (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={occupancyByBlock}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E1D2" />
                 <XAxis dataKey="block" />
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="occupied" name="Occupied" fill="#2563EB" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="capacity" name="Capacity" fill="#94A3B8" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="occupied" name="Occupied" fill="#D4AF37" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="capacity" name="Capacity" fill="#D0C9BB" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (

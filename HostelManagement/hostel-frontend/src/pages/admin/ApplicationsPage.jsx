@@ -62,7 +62,7 @@ export default function ApplicationsPage() {
     <div>
       <PageHeader title="Accommodation applications" description="Review current student accommodation requests. Approval does not automatically assign a room." />
       {actionError ? <div className="mb-4"><ErrorState message={actionError} /></div> : null}
-      {message ? <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
+      {message ? <p className="mb-4 rounded-lg bg-lime-50 px-3 py-2 text-sm text-lime-900">{message}</p> : null}
       {error ? <ErrorState message={error} onRetry={retry} /> : null}
       {loading ? <LoadingState label="Loading applications…" /> : null}
       {!loading && !error && !applications.length ? (
@@ -88,7 +88,7 @@ export default function ApplicationsPage() {
                   <FormField label="Review note">
                     <input className={inputClass} maxLength={1000} value={reviewNotes[application.id] || ''} onChange={(event) => setReviewNotes((current) => ({ ...current, [application.id]: event.target.value }))} />
                   </FormField>
-                  <button type="button" disabled={savingId === application.id} onClick={() => review(application, 'APPROVED')} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+                  <button type="button" disabled={savingId === application.id} onClick={() => review(application, 'APPROVED')} className="rounded-lg bg-lime-500 px-4 py-2.5 text-sm font-semibold text-slate-950 disabled:opacity-50">
                     Approve
                   </button>
                   <button type="button" disabled={savingId === application.id} onClick={() => review(application, 'REJECTED')} className="rounded-lg border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 disabled:opacity-50">

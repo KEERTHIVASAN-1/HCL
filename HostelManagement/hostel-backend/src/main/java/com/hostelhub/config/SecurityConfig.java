@@ -60,6 +60,8 @@ public class SecurityConfig implements WebMvcConfigurer {
                         .hasAnyRole("ADMIN", "WARDEN", "STUDENT")
                         .requestMatchers("/api/notifications/**").authenticated()
                         .requestMatchers("/api/dashboard/**").hasAnyRole("ADMIN", "WARDEN")
+                        .requestMatchers("/api/assistant/**")
+                        .hasAnyRole("ADMIN", "WARDEN", "STUDENT")
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(exceptions -> exceptions

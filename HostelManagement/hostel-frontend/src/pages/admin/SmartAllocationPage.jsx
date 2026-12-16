@@ -89,7 +89,7 @@ export default function SmartAllocationPage() {
       />
       {roomsError ? <div className="mb-4"><ErrorState message={roomsError} onRetry={retryAvailableRooms} /></div> : null}
       {actionError ? <div className="mb-4"><ErrorState message={actionError} /></div> : null}
-      {message ? <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
+      {message ? <p className="mb-4 rounded-lg bg-lime-50 px-3 py-2 text-sm text-lime-900">{message}</p> : null}
       {!unassignedStudents.length ? (
         <div className="rounded-xl border border-slate-200 bg-white shadow-card">
           <EmptyState icon={Users} title="No unassigned students" description="All student records currently have a room assignment, or no student records have been created." />

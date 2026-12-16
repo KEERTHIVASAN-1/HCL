@@ -68,7 +68,7 @@ export default function StudentApplyPage() {
       <PageHeader title="Apply for accommodation" description="Submit an accommodation request and track its review status." />
       {resources.hostelBlocks.error ? <ErrorState message={resources.hostelBlocks.error} onRetry={refresh.hostelBlocks} /> : null}
       {actionError ? <div className="mb-4"><ErrorState message={actionError} /></div> : null}
-      {message ? <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
+      {message ? <p className="mb-4 rounded-lg bg-lime-50 px-3 py-2 text-sm text-lime-900">{message}</p> : null}
       <form onSubmit={submitApplication} className="mb-6 max-w-2xl rounded-xl border border-slate-200 bg-white p-5 shadow-card">
         <div className="grid gap-4">
           <FormField label="Preferred hostel block">

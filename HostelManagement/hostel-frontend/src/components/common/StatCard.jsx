@@ -1,9 +1,9 @@
 export default function StatCard({ label, value, hint, icon: Icon, tone = 'blue' }) {
   const tones = {
-    blue: 'bg-blue-50 text-brand-600',
-    green: 'bg-emerald-50 text-emerald-600',
+    blue: 'bg-brand-50 text-brand-700',
+    green: 'bg-lime-100 text-lime-800',
     orange: 'bg-orange-50 text-orange-600',
-    red: 'bg-red-50 text-red-600',
+    red: 'bg-red-100 text-red-700',
     navy: 'bg-slate-100 text-navy-800',
   }
 

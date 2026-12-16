@@ -168,7 +168,7 @@ export default function SettingsPage() {
           <p className="mt-1 text-sm text-slate-500">Create accounts and reset passwords. Student login accounts are linked to existing student records.</p>
           {resources.students.error ? <div className="mt-4"><ErrorState message={resources.students.error} onRetry={refresh.students} /></div> : null}
           {accountsError ? <div className="mt-4"><ErrorState message={accountsError} onRetry={() => setRequestVersion((value) => value + 1)} /></div> : null}
-          {message ? <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
+          {message ? <p className="mt-4 rounded-lg bg-lime-50 px-3 py-2 text-sm text-lime-900">{message}</p> : null}
           <form noValidate onSubmit={createAccount} className="mt-5 grid gap-4 sm:grid-cols-2">
             <FormField label="Role">
               <select className={inputClass} value={role} onChange={(event) => {

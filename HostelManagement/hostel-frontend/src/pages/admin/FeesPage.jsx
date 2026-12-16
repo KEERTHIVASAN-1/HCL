@@ -103,7 +103,7 @@ export default function FeesPage() {
       <PageHeader title="Fees" description="Create fee records and record manually verified offline payments." />
       {resources.students.error ? <ErrorState message={resources.students.error} onRetry={refresh.students} /> : null}
       {actionError ? <div className="mb-4"><ErrorState message={actionError} /></div> : null}
-      {message ? <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
+      {message ? <p className="mb-4 rounded-lg bg-lime-50 px-3 py-2 text-sm text-lime-900">{message}</p> : null}
       <form onSubmit={createFee} className="mb-6 grid max-w-4xl gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-card sm:grid-cols-2">
         <FormField label="Student">
           <select className={inputClass} value={studentId} onChange={(event) => setStudentId(event.target.value)} required>

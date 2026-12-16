@@ -62,7 +62,7 @@ export default function ComplaintsPage() {
     <div>
       <PageHeader title="Complaints" description="Review student complaints and update their current status." />
       {actionError ? <div className="mb-4"><ErrorState message={actionError} /></div> : null}
-      {message ? <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
+      {message ? <p className="mb-4 rounded-lg bg-lime-50 px-3 py-2 text-sm text-lime-900">{message}</p> : null}
       {error ? <ErrorState message={error} onRetry={retry} /> : null}
       {loading ? <LoadingState label="Loading complaints…" /> : null}
       {!loading && !error && !complaints.length ? (

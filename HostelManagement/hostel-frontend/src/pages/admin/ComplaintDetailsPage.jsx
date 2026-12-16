@@ -74,7 +74,7 @@ export default function ComplaintDetailsPage() {
               {saving ? 'Saving…' : 'Update status'}
             </button>
           </div>
-          {message ? <p className="mt-3 text-sm text-emerald-700">{message}</p> : null}
+          {message ? <p className="mt-3 text-sm text-lime-800">{message}</p> : null}
         </section>
       ) : null}
     </div>
