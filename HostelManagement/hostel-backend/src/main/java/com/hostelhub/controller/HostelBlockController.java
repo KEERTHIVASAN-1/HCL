@@ -3,6 +3,11 @@ package com.hostelhub.controller;
 import com.hostelhub.dto.HostelBlockRequest;
 import com.hostelhub.dto.HostelBlockResponse;
 import com.hostelhub.service.HostelBlockService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -19,6 +24,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
 @RequestMapping("/api/hostel-blocks")
+@Tag(name = "Hostel blocks", description = "Hostel block lookup and administration")
+@SecurityRequirement(name = "bearerAuth")
 public class HostelBlockController {
 
     private final HostelBlockService hostelBlockService;
@@ -28,6 +35,7 @@ public class HostelBlockController {
     }
 
     @GetMapping
+    @Operation(summary = "List hostel blocks")
     public List<HostelBlockResponse> getAll() {
         return hostelBlockService.getAll().stream()
                 .map(HostelBlockResponse::from)
@@ -35,11 +43,18 @@ public class HostelBlockController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get a hostel block by ID")
     public HostelBlockResponse getById(@PathVariable Long id) {
         return HostelBlockResponse.from(hostelBlockService.getById(id));
     }
 
     @PostMapping
+    @Operation(summary = "Create a hostel block")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Hostel block created; Location identifies it"),
+            @ApiResponse(responseCode = "400", description = "Request validation failed"),
+            @ApiResponse(responseCode = "409", description = "Block code already exists")
+    })
     public ResponseEntity<HostelBlockResponse> create(
             @Valid @RequestBody HostelBlockRequest request
     ) {
@@ -54,6 +69,12 @@ public class HostelBlockController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update a hostel block")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Hostel block updated"),
+            @ApiResponse(responseCode = "404", description = "Hostel block does not exist"),
+            @ApiResponse(responseCode = "409", description = "Block code already exists")
+    })
     public HostelBlockResponse update(
             @PathVariable Long id,
             @Valid @RequestBody HostelBlockRequest request
@@ -64,6 +85,12 @@ public class HostelBlockController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a hostel block")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Hostel block deleted"),
+            @ApiResponse(responseCode = "404", description = "Hostel block does not exist"),
+            @ApiResponse(responseCode = "409", description = "Block still contains rooms")
+    })
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         hostelBlockService.delete(id);
         return ResponseEntity.noContent().build();

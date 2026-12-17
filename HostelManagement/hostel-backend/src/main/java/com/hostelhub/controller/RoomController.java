@@ -9,6 +9,11 @@ import com.hostelhub.security.AuthPrincipal;
 import com.hostelhub.service.HostelBlockService;
 import com.hostelhub.service.RoomService;
 import com.hostelhub.service.StudentService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -27,6 +32,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
 @RequestMapping("/api/rooms")
+@Tag(name = "Rooms", description = "Room inventory, occupancy, and assignments")
+@SecurityRequirement(name = "bearerAuth")
 public class RoomController {
 
     private final RoomService roomService;
@@ -44,6 +51,7 @@ public class RoomController {
     }
 
     @GetMapping
+    @Operation(summary = "List rooms", description = "Includes each room's block and occupancy information.")
     public List<RoomResponse> getAll() {
         return roomService.getAll().stream()
                 .map(this::toResponse)
@@ -51,16 +59,22 @@ public class RoomController {
     }
 
     @GetMapping("/available")
+    @Operation(summary = "List rooms with available capacity")
     public List<RoomResponse> getAvailableRooms() {
         return roomService.getAvailableRooms();
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get a room by ID")
     public RoomResponse getById(@PathVariable Long id) {
         return toResponse(roomService.getById(id));
     }
 
     @GetMapping("/{roomId}/students")
+    @Operation(
+            summary = "List students assigned to a room",
+            description = "Students may access only their own assigned room; administrators and wardens may access any room."
+    )
     public List<StudentResponse> getStudentsByRoomId(
             @PathVariable Long roomId,
             @AuthenticationPrincipal AuthPrincipal principal
@@ -79,6 +93,7 @@ public class RoomController {
     }
 
     @GetMapping("/block/{blockId}")
+    @Operation(summary = "List rooms in a hostel block")
     public List<RoomResponse> getByHostelBlockId(@PathVariable Long blockId) {
         return roomService.getByHostelBlockId(blockId).stream()
                 .map(this::toResponse)
@@ -86,6 +101,16 @@ public class RoomController {
     }
 
     @PostMapping
+    @Operation(
+            summary = "Create a room",
+            description = "Supply hostelBlockId or the matching block code in the block field."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Room created; Location identifies it"),
+            @ApiResponse(responseCode = "400", description = "Request validation failed"),
+            @ApiResponse(responseCode = "404", description = "Hostel block does not exist"),
+            @ApiResponse(responseCode = "409", description = "Room number already exists in this block")
+    })
     public ResponseEntity<RoomResponse> create(@Valid @RequestBody RoomRequest request) {
         Long hostelBlockId = resolveHostelBlockId(request);
         RoomResponse response = toResponse(
@@ -99,6 +124,13 @@ public class RoomController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update a room")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Room updated"),
+            @ApiResponse(responseCode = "400", description = "Request validation failed"),
+            @ApiResponse(responseCode = "404", description = "Room or hostel block does not exist"),
+            @ApiResponse(responseCode = "409", description = "Room number or capacity conflicts with current data")
+    })
     public RoomResponse update(
             @PathVariable Long id,
             @Valid @RequestBody RoomRequest request
@@ -108,6 +140,12 @@ public class RoomController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a room")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Room deleted"),
+            @ApiResponse(responseCode = "404", description = "Room does not exist"),
+            @ApiResponse(responseCode = "409", description = "Room still has assigned students")
+    })
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         roomService.delete(id);
         return ResponseEntity.noContent().build();
