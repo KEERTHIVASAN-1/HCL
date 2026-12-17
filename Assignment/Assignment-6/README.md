@@ -150,6 +150,25 @@ HTTP operations, and protected-operation security requirements.
 8. Show an invalid request for `400`, a missing ID for `404`, and a duplicate
    value for `409`.
 
+## Run the completed assignment
+
+```powershell
+cd "D:\hcl\Assignment\Assignment-6"
+mvn test
+mvn spring-boot:run
+```
+
+Open:
+
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+The project uses an in-memory H2 database and is runnable independently of
+HostelHub. It currently includes request/response DTOs, JPA entity and
+repository, constructor-injected service/controller, create/read/update/PATCH/
+delete operations, Bean Validation, centralized error handling, tests, and
+OpenAPI configuration.
+
 ## Conclusion
 
 The implementation separates API contracts, controllers, business logic,
