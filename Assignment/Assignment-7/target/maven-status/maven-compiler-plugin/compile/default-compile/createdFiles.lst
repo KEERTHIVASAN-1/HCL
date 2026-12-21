@@ -1,0 +1,6 @@
+com\example\assignment7\controller\AuthController$LoginRequest.class
+com\example\assignment7\service\JwtService.class
+com\example\assignment7\Assignment7Application.class
+com\example\assignment7\config\SecurityConfig.class
+com\example\assignment7\controller\ApiController.class
+com\example\assignment7\controller\AuthController.class
