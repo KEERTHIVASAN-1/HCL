@@ -1,0 +1,13 @@
+com\example\assignment8\repository\RoomRepository.class
+com\example\assignment8\dto\RoomRequest.class
+com\example\assignment8\dto\AllocationRequest.class
+com\example\assignment8\exception\RoomNotFoundException.class
+com\example\assignment8\exception\GlobalExceptionHandler.class
+com\example\assignment8\controller\RoomAllocationController.class
+com\example\assignment8\exception\RoomCapacityExceededException.class
+com\example\assignment8\dto\RoomResponse.class
+com\example\assignment8\dto\ApiErrorResponse.class
+com\example\assignment8\Assignment8Application.class
+com\example\assignment8\service\RoomCapacityRules.class
+com\example\assignment8\entity\Room.class
+com\example\assignment8\service\RoomAllocationService.class

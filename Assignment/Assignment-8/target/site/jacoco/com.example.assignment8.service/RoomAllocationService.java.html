@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RoomAllocationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">assignment-8-testing-quality</a> &gt; <a href="index.source.html" class="el_package">com.example.assignment8.service</a> &gt; <span class="el_source">RoomAllocationService.java</span></div><h1>RoomAllocationService.java</h1><pre class="source lang-java linenums">package com.example.assignment8.service;
+
+import com.example.assignment8.entity.Room;
+import com.example.assignment8.exception.RoomCapacityExceededException;
+import com.example.assignment8.exception.RoomNotFoundException;
+import com.example.assignment8.repository.RoomRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class RoomAllocationService {
+
+    private final RoomRepository roomRepository;
+
+<span class="fc" id="L16">    public RoomAllocationService(RoomRepository roomRepository) {</span>
+<span class="fc" id="L17">        this.roomRepository = roomRepository;</span>
+<span class="fc" id="L18">    }</span>
+
+    public Room createRoom(String roomNumber, int capacity) {
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        if (capacity &lt; RoomCapacityRules.MINIMUM_CAPACITY) {</span>
+<span class="nc" id="L22">            throw new IllegalArgumentException(&quot;Room capacity must be at least 1.&quot;);</span>
+        }
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        if (roomRepository.existsByRoomNumber(roomNumber)) {</span>
+<span class="nc" id="L25">            throw new IllegalArgumentException(&quot;Room number already exists.&quot;);</span>
+        }
+<span class="fc" id="L27">        return roomRepository.save(new Room(roomNumber, capacity));</span>
+    }
+
+    public Room allocate(Long roomId, int requestedBeds) {
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (requestedBeds &lt; RoomCapacityRules.MINIMUM_ALLOCATION) {</span>
+<span class="nc" id="L32">            throw new IllegalArgumentException(&quot;Requested beds must be at least 1.&quot;);</span>
+        }
+
+<span class="fc" id="L35">        Room room = roomRepository.findById(roomId)</span>
+<span class="pc" id="L36">                .orElseThrow(() -&gt; new RoomNotFoundException(roomId));</span>
+
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (!RoomCapacityRules.canAllocate(</span>
+<span class="fc" id="L39">                room.getOccupied(),</span>
+<span class="fc" id="L40">                room.getCapacity(),</span>
+                requestedBeds
+        )) {
+<span class="fc" id="L43">            throw new RoomCapacityExceededException();</span>
+        }
+
+<span class="fc" id="L46">        room.setOccupied(room.getOccupied() + requestedBeds);</span>
+<span class="fc" id="L47">        return roomRepository.save(room);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public Room getById(Long roomId) {
+<span class="nc" id="L52">        return roomRepository.findById(roomId)</span>
+<span class="nc" id="L53">                .orElseThrow(() -&gt; new RoomNotFoundException(roomId));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.assignment8.container.PostgresContainerTest" time="0.016" tests="1" errors="0" skipped="1" failures="0">
+  <properties/>
+  <testcase name="containerProvidesAWorkingPostgresConnection" classname="com.example.assignment8.container.PostgresContainerTest" time="0.0">
+    <skipped message="disabledWithoutDocker is true and Docker is not available"/>
+    <system-out><![CDATA[09:07:54.360 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.3
+09:07:55.354 [main] INFO org.testcontainers.dockerclient.DockerMachineClientProviderStrategy -- docker-machine executable was not found on PATH ([C:\Program Files\Common Files\Oracle\Java\javapath, C:\Python313\Scripts\, C:\Python313\, C:\windows\system32, C:\windows, C:\windows\System32\Wbem, C:\windows\System32\WindowsPowerShell\v1.0\, C:\windows\System32\OpenSSH\, C:\WINDOWS\system32, C:\WINDOWS, C:\WINDOWS\System32\Wbem, C:\WINDOWS\System32\WindowsPowerShell\v1.0\, C:\WINDOWS\System32\OpenSSH\, C:\Program Files\nodejs\, C:\ProgramData\chocolatey\bin, C:\Program Files\Git\cmd, C:\Program Files\cursor\resources\app\bin, C:\Program Files\Docker\Docker\resources\bin, C:\Users\keert\AppData\Local\Programs\Python\Python312\Scripts\, C:\Users\keert\AppData\Local\Programs\Python\Python312\, C:\Users\keert\AppData\Local\Programs\Python\Launcher\, C:\Users\keert\AppData\Local\Microsoft\WindowsApps, C:\Users\keert\AppData\Local\Programs\Microsoft VS Code\bin, C:\Users\keert\AppData\Roaming\npm, E:\Antigravity\bin, d:\hcl\tools\apache-maven-3.9.9\bin, C:\Users\keert\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim, C:\Program Files\PostgreSQL\19\bin, , c:\Users\keert\AppData\Local\Programs\Microsoft VS Code\5333c1dd67\resources\app\node_modules.asar.unpacked\@vscode\ripgrep-universal\bin\win32-x64, c:\Users\keert\AppData\Local\Programs\Microsoft VS Code\5333c1dd67\resources\app\node_modules.asar.unpacked\@microsoft\copilot-sdk-win32-x64\ripgrep\bin\win32-x64])
+09:07:55.357 [main] ERROR org.testcontainers.dockerclient.DockerClientProviderStrategy -- Could not find a valid Docker environment. Please check configuration. Attempted configurations were:
+As no valid configuration was found, execution cannot continue.
+See https://java.testcontainers.org/on_failure.html for more details.
+]]></system-out>
+  </testcase>
+</testsuite>

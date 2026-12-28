@@ -1,0 +1,5 @@
+com\example\assignment8\container\PostgresContainerTest.class
+com\example\assignment8\service\RoomCapacityRulesTest.class
+com\example\assignment8\controller\RoomAllocationIntegrationTest.class
+com\example\assignment8\controller\RoomAllocationControllerTest.class
+com\example\assignment8\service\RoomAllocationServiceTest.class

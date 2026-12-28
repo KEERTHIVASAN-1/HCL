@@ -1,0 +1,13 @@
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\Assignment8Application.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\controller\RoomAllocationController.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\dto\AllocationRequest.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\dto\ApiErrorResponse.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\dto\RoomRequest.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\dto\RoomResponse.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\entity\Room.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\exception\GlobalExceptionHandler.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\exception\RoomCapacityExceededException.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\exception\RoomNotFoundException.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\repository\RoomRepository.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\service\RoomAllocationService.java
+D:\hcl\Assignment\Assignment-8\src\main\java\com\example\assignment8\service\RoomCapacityRules.java

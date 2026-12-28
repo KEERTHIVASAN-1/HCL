@@ -1,0 +1,13 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+assignment-8-testing-quality,com.example.assignment8,Assignment8Application,5,3,0,0,2,1,1,1,1,1
+assignment-8-testing-quality,com.example.assignment8.exception,RoomNotFoundException,5,0,0,0,2,0,1,0,1,0
+assignment-8-testing-quality,com.example.assignment8.exception,RoomCapacityExceededException,0,4,0,0,0,2,0,1,0,1
+assignment-8-testing-quality,com.example.assignment8.exception,GlobalExceptionHandler,31,47,0,0,5,14,4,5,4,5
+assignment-8-testing-quality,com.example.assignment8.controller,RoomAllocationController,6,31,0,0,1,9,1,3,1,3
+assignment-8-testing-quality,com.example.assignment8.service,RoomAllocationService,34,59,3,5,5,15,6,4,3,3
+assignment-8-testing-quality,com.example.assignment8.service,RoomCapacityRules,0,17,3,5,0,1,3,2,0,1
+assignment-8-testing-quality,com.example.assignment8.dto,RoomResponse,0,35,0,0,0,7,0,2,0,2
+assignment-8-testing-quality,com.example.assignment8.dto,AllocationRequest,0,6,0,0,0,1,0,1,0,1
+assignment-8-testing-quality,com.example.assignment8.dto,RoomRequest,0,9,0,0,0,1,0,1,0,1
+assignment-8-testing-quality,com.example.assignment8.dto,ApiErrorResponse,0,15,0,0,0,1,0,1,0,1
+assignment-8-testing-quality,com.example.assignment8.entity,Room,0,31,0,0,0,13,0,7,0,7
