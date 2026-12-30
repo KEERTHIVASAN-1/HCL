@@ -1,0 +1,17 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  file:
+    name: logs/assignment9.log
+  pattern:
+    console: "%d{ISO8601} %-5level [%thread] %logger{36} traceId=%X{traceId} - %msg%n"
+    file: "%d{ISO8601} %-5level [%thread] %logger{36} traceId=%X{traceId} - %msg%n"
+  level:
+    root: INFO
