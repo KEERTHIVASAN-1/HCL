@@ -37,6 +37,12 @@ class ApiIntegrationTests {
     private ObjectMapper objectMapper;
 
     @Test
+    void sonarDemoFailsForWrongExpectedStatus() throws Exception {
+        mockMvc.perform(get("/api/hostel-blocks"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void crudEndpointsEnforceUniquenessAndRoomCapacity() throws Exception {
         mockMvc.perform(get("/api/hostel-blocks"))
                 .andExpect(status().isOk())

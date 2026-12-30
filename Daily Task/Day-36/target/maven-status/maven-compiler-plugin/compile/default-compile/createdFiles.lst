@@ -1,0 +1,12 @@
+com\hclhostel\day36\AuthController.class
+com\hclhostel\day36\TokenResponse.class
+com\hclhostel\day36\Day36Application.class
+com\hclhostel\day36\JwtAuthenticationFilter.class
+com\hclhostel\day36\Task.class
+com\hclhostel\day36\CreateTaskRequest.class
+com\hclhostel\day36\SecurityConfig.class
+com\hclhostel\day36\TaskRepository.class
+com\hclhostel\day36\TaskController.class
+com\hclhostel\day36\JwtService.class
+com\hclhostel\day36\LoginRequest.class
+com\hclhostel\day36\TaskService.class
